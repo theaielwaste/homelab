@@ -49,4 +49,24 @@ Docker • Linux • macOS • Windows • Bash • Zsh • PowerShell • YAML 
 ---
 
 ## 📐 Architecture Diagram
+```mermaid
+flowchart TD
+
+    Internet(["🌐 Internet"])
+    TS(["🔐 Tailscale Mesh VPN"])
+
+    mac(["💻 macOS"])
+    win(["🖥️ Windows"])
+    lin(["🐧 Linux"])
+
+    NAS(["🗄️ Synology DS218+"])
+    Docker(["🐳 Docker Stack<br/>Plex · Sonarr · Radarr · Pi-hole"])
+
+    Internet --> TS
+    TS --> mac
+    TS --> win
+    TS --> lin
+    TS --> NAS
+    NAS --> Docker
+
 
