@@ -1,0 +1,38 @@
+# Local environment and overrides. .env.example is the only env file that belongs in git.
+.env
+.env.*
+!.env.example
+*.env
+!.env.example
+docker-compose.override.yml
+compose.override.yml
+
+# Keys, tokens, and credential dumps
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.kdbx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+id_ecdsa
+id_ecdsa.*
+authorized_keys
+known_hosts
+*credentials*
+*secret*
+tailscale-authkey*
+*.tskey
+
+# Runtime leftovers
+*.log
+*.bak
+
+# OS and Synology browser junk
+.DS_Store
+Thumbs.db
+@eaDir/
+#recycle/
