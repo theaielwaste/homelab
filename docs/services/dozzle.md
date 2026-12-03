@@ -10,7 +10,7 @@ Dozzle tails container logs in a browser. It is the quick check when a media app
 
 ## Reachability
 
-Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml). Homepage, which is in arr-compose, is the service that mounts the Docker socket. That mount is read-only, and a socket proxy is the tighter option. See [homepage.md](homepage.md).
+Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml). Homepage reads the Docker API through [dockerproxy](dockerproxy.md). Watchtower mounts the socket read-write so it can recreate containers. See [watchtower.md](watchtower.md).
 
 ## Template
 

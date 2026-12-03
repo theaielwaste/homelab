@@ -1,10 +1,12 @@
 # Radarr
 
-Movie automation in project arr-compose. Same import path as Sonarr.
+Movie automation in arr-compose. Same `/data` mount and the same download-client host as Sonarr. Opted in to Watchtower.
 
 ## Role
 
-Radarr sends usenet grabs to SABnzbd and torrent grabs to qBittorrent, then imports them with the same Remote Path Mappings as Sonarr. It mounts all of `/volume1/data` at `/data`, which is what makes the hardlink work. See [../downloads.md](../downloads.md).
+Radarr sends usenet to SABnzbd (`192.168.4.4:8775`) and torrents to qBittorrent (`192.168.4.4:8090`). It mounts `/volume1/data` at `/data`. Imports hardlink. No remote path mapping. See [../downloads.md](../downloads.md).
+
+Do not set a post-import category that moves the download. qBittorrent's seeding action stays Pause/Stop, not Remove. [qbittorrent.md](qbittorrent.md).
 
 ## How it runs
 
@@ -13,16 +15,15 @@ Radarr sends usenet grabs to SABnzbd and torrent grabs to qBittorrent, then impo
 | Image | `linuxserver/radarr:latest` |
 | Restart | `unless-stopped` |
 | Network | `${NETWORK_MODE}` (`bridge`) |
-| NAS port | 7878 → container 7878 |
+| NAS port | 7878 |
 | Config | `/volume1/docker/appdata/radarr` → `/config` |
 | Data | `/volume1/data` → `/data` |
 | Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 002 |
 
 ## Not in this repo
 
-The Radarr API key and list credentials.
+The Radarr API key.
 
 ## TODO
 
 - [ ] Root folder and quality profile
-- [ ] Download client categories

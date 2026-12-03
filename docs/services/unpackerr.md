@@ -1,6 +1,6 @@
 # Unpackerr
 
-Extracts archives from the download folders so Sonarr and Radarr can import the video file. Image: `ghcr.io/hotio/unpackerr`.
+Extracts archives under `/data` so Sonarr and Radarr can import the video file. Image: `ghcr.io/hotio/unpackerr`. Opted in to Watchtower. The mount is the whole share, `/volume1/data` → `/data`, same as the download clients.
 
 ## Role
 

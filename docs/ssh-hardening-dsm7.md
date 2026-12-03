@@ -11,11 +11,13 @@ TODO: MagicDNS name of the NAS, the DSM user you SSH as, and the SSH port if it 
 | Control | Setting |
 | --- | --- |
 | Router | No port forward for TCP 22, for the DSM ports 5000 and 5001, or for container ports |
-| Who may connect | One desktop IP in the DSM firewall |
+| Firewall profile | All interfaces |
+| SSH | Allow from the one desktop IP, then deny SSH from all |
+| Everything except SSH | Allowed by the default policy |
 | How that desktop logs in | SSH key only |
 | Remote path | Tailscale (MagicDNS) or the same LAN as the NAS |
 
-The firewall matches the source address DSM sees. A rule for the desktop's LAN address does not match that desktop's Tailscale address (`100.x`), and the reverse is also true. If you connect both ways, add two rules, one address each. Do not allow the whole `100.64.0.0/10` range. That range is every tailnet device, not one desktop.
+The allow rule matches the source address DSM sees. A rule for the desktop's LAN address does not match that desktop's Tailscale address (`100.x`). If you SSH both ways, the allow list needs both of that desktop's addresses, and nothing else. Do not allow the whole `100.64.0.0/10` range. The desktop address stays out of this repo.
 
 TODO: write down, in a private note, which address is in the rule. If the desktop uses DHCP, give it a reservation so the rule does not go stale.
 
@@ -82,15 +84,25 @@ TODO: confirm which log this DSM build actually writes SSH failures to.
 
 ## 4. Turn off password authentication
 
-[`scripts/reapply-sshd-hardening.sh`](../scripts/reapply-sshd-hardening.sh) sets these directives in `/etc/ssh/sshd_config`, tests the file with `sshd -t`, and restarts `sshd` only if the test passes:
+DSM 7's OpenSSH accepts `ChallengeResponseAuthentication` and does not recognize `KbdInteractiveAuthentication`. Do not add that second keyword. `sshd -t` fails on it.
+
+Edit the live file with `sudo -e` (it is `sudoedit`, so the editor does not run as a root shell against a partial write):
+
+```bash
+sudo -e /etc/ssh/sshd_config
+sudo /usr/bin/sshd -t
+```
+
+Set these directives. Leave any existing `KbdInteractiveAuthentication` line out:
 
 | Directive | Value |
 | --- | --- |
 | `PubkeyAuthentication` | `yes` |
 | `PasswordAuthentication` | `no` |
-| `KbdInteractiveAuthentication` | `no` |
-| `ChallengeResponseAuthentication` | `no`, if this `sshd` still accepts the keyword |
+| `ChallengeResponseAuthentication` | `no` |
 | `PermitRootLogin` | `no` |
+
+[`scripts/reapply-sshd-hardening.sh`](../scripts/reapply-sshd-hardening.sh) writes the same four directives, deletes a leftover `KbdInteractiveAuthentication` line, and runs `/usr/bin/sshd -t` before it restarts `sshd`. If the test fails, it puts the previous file back.
 
 Copy the script to the NAS (or run it from a clone) and execute:
 
@@ -111,25 +123,23 @@ A normal `ssh USER@NAS` should no longer offer a password. The sessions you alre
 
 The script does not change the firewall and it does not touch the router.
 
-## 5. Restrict the DSM firewall to one desktop IP
+## 5. Firewall: SSH only from one desktop
 
 Do this from the desktop you just used, with a DSM browser session and a working SSH session both open.
 
-**Control Panel → Security → Firewall.**
+**Control Panel → Security → Firewall.** Profile: **All interfaces.**
 
-For each interface where the NAS accepts traffic (the LAN port, and a Tailscale interface if DSM lists one):
+Order matters. First match wins:
 
-1. Edit rules.
-2. Allow TCP on the SSH port from a single source IP, `<desktop-ip>`.
-3. Allow the DSM UI ports you still use (TCP 5001, and 5000 if HTTP is on) from that same IP. A default-deny profile without this rule locks you out of the browser.
-4. Set unmatched traffic to **deny**.
-5. Apply, and confirm the session you already have still works.
+1. Allow SSH (TCP, the SSH port) from the one desktop IP.
+2. Deny SSH from all.
+3. Leave the default policy at **allow**, so DSM, SMB, and the container ports are unchanged.
 
-Then check from a second device: SSH and the DSM UI should fail. Check from the desktop: both should work.
+Do not switch the profile to deny-all. The restriction is the SSH deny rule, not a locked-down default.
 
-A rule on the LAN interface does not apply to other interfaces. TODO: list the firewall interfaces DSM shows on this DS218+ after Tailscale is installed, and record which profile is active.
+Apply, and confirm the session you already have still works. From the desktop, SSH and DSM both work. From a second device, SSH is refused and DSM still answers.
 
-Enable the firewall only after those allow rules exist. If the UI makes you enable it first, leave the unmatched action on allow, add the rules, confirm the desktop still connects, then switch the unmatched action to deny.
+The desktop address is not written in this repo. If that desktop uses DHCP, reserve the address so the allow rule does not go stale. A LAN allow rule does not match a Tailscale source address. Add the desktop's Tailscale address as a second allow, above the deny, only if you SSH over the tailnet from that same machine.
 
 If you do lock yourself out: use another session that is already open, or Synology's short hardware reset (Mode 1, about four seconds, one beep), which restores network and admin access and does not delete volumes. Read [Synology's current reset article](https://kb.synology.com/en-global/DSM/tutorial/How_to_reset_my_Synology_NAS) before you hold the button. Do not use the longer reset that reinstalls DSM.
 
@@ -147,10 +157,10 @@ After every DSM update:
    sudo ./scripts/reapply-sshd-hardening.sh
    ```
 
-3. Re-open the firewall page and confirm the single-desktop rule and the deny action are still there. This page does not claim that updates reset firewall rules. Check anyway.
+3. Re-open the firewall page and confirm the All-interfaces profile still allows SSH from the desktop, denies SSH from everyone else, and allows the rest by default. This page does not claim that updates reset firewall rules. Check anyway.
 4. Confirm the router forward list is still empty.
 
-`--check` prints the effective values (`sshd -T`) and exits non-zero if password login, keyboard-interactive login, or root login is enabled, or if public keys are disabled.
+`--check` prints the effective values (`/usr/bin/sshd -T`) and exits non-zero if password login, challenge-response login, or root login is enabled, or if public keys are disabled.
 
 A boot-time task in **Control Panel → Task Scheduler** (Triggered Task → User-defined script → Boot-up, run as root) can call the script so a rewritten config does not sit there until the next manual login. That task is not created by cloning this repo. Add it only after `--check` and a second-session key login have both succeeded. A boot task that restarts `sshd` on a bad config is another way to lock yourself out.
 
@@ -158,15 +168,15 @@ A boot-time task in **Control Panel → Task Scheduler** (Triggered Task → Use
 
 - [ ] Router has no forward to the NAS, and UPnP is off
 - [ ] Second session logged in with `PasswordAuthentication=no` before passwords were disabled
-- [ ] `sshd -T` shows `passwordauthentication no`, `pubkeyauthentication yes`, and `permitrootlogin no`
-- [ ] DSM firewall allows SSH and DSM only from the one desktop IP, on every interface that faces clients
-- [ ] A second device is refused
+- [ ] `sudo /usr/bin/sshd -T` shows `passwordauthentication no`, `challengeresponseauthentication no`, `pubkeyauthentication yes`, and `permitrootlogin no`
+- [ ] No `KbdInteractiveAuthentication` line in `/etc/ssh/sshd_config`
+- [ ] Firewall profile is All interfaces: allow SSH from the desktop, deny SSH from all, everything else allowed
+- [ ] A second device is refused for SSH, and can still open DSM
 - [ ] After the next DSM update, `--check` was run again
 
 ## TODO
 
 - [ ] MagicDNS name, DSM user, and SSH port
-- [ ] Desktop address used in the firewall (keep the address itself out of git)
-- [ ] Firewall interfaces present on this NAS
+- [ ] Desktop address used in the allow rule (keep it out of git)
 - [ ] Whether a boot-time Task Scheduler job should call the re-apply script
 - [ ] Exact log file this DSM build uses for `sshd`

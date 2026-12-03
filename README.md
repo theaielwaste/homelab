@@ -27,7 +27,8 @@ flowchart TB
     plex["Plex · host network"]
     arrs["Sonarr · Radarr · Bazarr · Prowlarr · Seerr"]
     grabs["SABnzbd · qBittorrent · Unpackerr"]
-    dash["Tautulli · Homepage"]
+    dash["Tautulli · Homepage · dockerproxy"]
+    updates["Watchtower · 04:00"]
   end
 
   internet --> cf --> dsm
@@ -37,6 +38,7 @@ flowchart TB
   dsm --> arrs
   dsm --> grabs
   dsm --> dash
+  dsm --> updates
   grabs --> arrs
   arrs --> plex
 ```
@@ -46,9 +48,9 @@ How a file moves:
 1. **Prowlarr** holds indexers for **Sonarr** (series) and **Radarr** (movies).
 2. Usenet grabs go to **SABnzbd**. Torrent grabs go to **qBittorrent** (web UI on port 8090).
 3. **Unpackerr** extracts archives on `/volume1/data`.
-4. Sonarr and Radarr import through Remote Path Mappings and hardlink into the library. Both mount the whole data share. Details: [docs/downloads.md](docs/downloads.md).
+4. Sonarr and Radarr import from those same `/data` paths and hardlink. Remote path mappings are not used. Details: [docs/downloads.md](docs/downloads.md).
 5. **Bazarr** writes subtitles next to the media. **Plex** (`linuxserver/plex`, host network) plays `/volume1/data/media`.
-6. **Seerr** takes requests. **Tautulli** records Plex. **Homepage** is the dashboard.
+6. **Seerr** takes requests. **Tautulli** records Plex. **Homepage** reads container stats through **dockerproxy**. **Watchtower** updates opted-in containers at 4 AM.
 
 This project does not run Huntarr, Overseerr, Readarr, or NZBGet. Indexer names and quality profiles are not in git.
 
@@ -79,14 +81,16 @@ Container Manager project **arr-compose**. Config root `/volume1/docker/appdata`
 | [Seerr](docs/services/seerr.md) | Requests (`ghcr.io/hotio/seerr`) | 5055 |
 | [Plex](docs/services/plex.md) | Media server, host network | 32400 on the host |
 | [Tautulli](docs/services/tautulli.md) | Plex statistics | 8181 |
-| [Homepage](docs/services/homepage.md) | Dashboard | 3000 |
+| [dockerproxy](docs/services/dockerproxy.md) | Read-only Docker API for Homepage | No host port. Homepage uses `dockerproxy:2375` |
+| [Homepage](docs/services/homepage.md) | Dashboard | 3000. Allowed host `192.168.4.4:3000` |
+| [Watchtower](docs/services/watchtower.md) | Image updates for opted-in containers | 04:00 America/Chicago. No host port |
 
 Pi-hole, cloudflared, and Dozzle were named in the original overview and are not part of this project. Notes: [Pi-hole](docs/services/pihole.md), [cloudflared](docs/services/cloudflared.md), [Dozzle](docs/services/dozzle.md).
 
 ## Networking and remote access
 
 - **Tailscale** connects the NAS and my devices (macOS, Windows, Linux, iOS). MagicDNS provides names. Device ACLs limit who can talk to whom. The ACL text is not in this repo.
-- **Cloudflare Tunnel** publishes selected HTTP names without an inbound hole. The connector is not a service in arr-compose. Example names in this repo are `plex.example.com` and `hp.example.com`.
+- **Cloudflare Tunnel** publishes selected HTTP names without an inbound hole. The connector is not a service in arr-compose. Hostnames stay in Cloudflare, not in this repo.
 - **The router forwards no ports.** SSH, DSM, and container UIs are not exposed on the public internet by the router. SSH is key-only and limited by the DSM firewall. Write-up: [docs/ssh-hardening-dsm7.md](docs/ssh-hardening-dsm7.md).
 
 Details, including what is still unknown: [docs/networking.md](docs/networking.md).
@@ -100,7 +104,7 @@ The DS218+ runs backups, and the volume is SHR on Btrfs. SHR tolerates a single 
 ```
 .
 ├── README.md
-├── .env.example          # arr-compose values; secrets are CHANGEME
+├── .env.example          # arr-compose values; PLEX_CLAIM_TOKEN left blank
 ├── .gitignore            # ignores .env, keys, tokens, overrides
 ├── compose/
 │   ├── docker-compose.yml
@@ -124,7 +128,7 @@ Automation in Bash, Zsh, and PowerShell is part of how I work. Those scripts are
 
 The stack runs as Container Manager project `arr-compose`. Differences between this file and the copy on the NAS are listed in [compose/README.md](compose/README.md) so they can be mirrored there.
 
-1. Copy `.env.example` to `.env` next to the compose file. Set `PLEX_CLAIM` only while claiming Plex, and set `HOMEPAGE_ALLOWED_HOSTS` to the real LAN address and homepage hostname.
+1. Copy `.env.example` to `.env` next to the compose file. `PLEX_CLAIM_TOKEN` is filled only for the first Plex claim, then left blank. `HOMEPAGE_ALLOWED_HOSTS` is `192.168.4.4:3000`.
 2. From `compose/`, run `docker compose --env-file ../.env config`.
 3. Update the existing `arr-compose` project. Do not start a second project with the same container names.
 
@@ -132,7 +136,7 @@ Full steps and the rollback note: [docs/deploy.md](docs/deploy.md).
 
 ## Secrets
 
-Passwords, tunnel tokens, Tailscale auth keys, the Plex claim code, and web UI credentials do not belong in git. `.env.example` has the real paths, ids, and timezone, and uses `CHANGEME` for `PLEX_CLAIM`. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), private keys, `authorized_keys`, and common credential filenames. The LAN address is written as `192.168.x.x`. Service hostnames in git are `plex.example.com` and `hp.example.com`.
+Passwords, tunnel tokens, Tailscale auth keys, the Plex claim code, and web UI credentials do not belong in git. `.env.example` leaves `PLEX_CLAIM_TOKEN` empty. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), private keys, `authorized_keys`, and common credential filenames. The NAS LAN address used by the stack is `192.168.4.4`. The desktop address in the SSH firewall rule is not in this repo.
 
 ## Skills this repo shows
 

@@ -14,7 +14,9 @@ Notes for the Container Manager project **arr-compose**, plus three services nam
 | Seerr | yes | [seerr.md](seerr.md) |
 | Plex | yes | [plex.md](plex.md) |
 | Tautulli | yes | [tautulli.md](tautulli.md) |
+| dockerproxy | yes | [dockerproxy.md](dockerproxy.md) |
 | Homepage | yes | [homepage.md](homepage.md) |
+| Watchtower | yes | [watchtower.md](watchtower.md) |
 | cloudflared | no | [cloudflared.md](cloudflared.md) |
 | Pi-hole | no | [pihole.md](pihole.md) |
 | Dozzle | no | [dozzle.md](dozzle.md) |

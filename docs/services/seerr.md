@@ -2,7 +2,7 @@
 
 Request and discovery UI for the library. Image: `ghcr.io/hotio/seerr`.
 
-This stack runs Seerr. It does not run Overseerr.
+This stack runs Seerr. It does not run Overseerr. Opted in to Watchtower. On the default bridge, Seerr reaches Sonarr, Radarr, and the other published apps at `192.168.4.4` plus the host port. Plex is on the host network at `192.168.4.4:32400`.
 
 ## How it runs
 

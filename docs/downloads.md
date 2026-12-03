@@ -1,32 +1,40 @@
-# Downloads and imports
+# Downloads and the library
 
-Sonarr and Radarr import from SABnzbd and qBittorrent with Remote Path Mappings. That is the working setup on this NAS. The paths differ inside each container on purpose, and imports hardlink because the arrs mount the whole data share.
+Sonarr, Radarr, SABnzbd, qBittorrent, and Unpackerr all mount the same share at the same path: `/volume1/data` → `/data`. A completed download and the library folder are one filesystem, so Sonarr and Radarr hardlink instead of copying.
 
-## One share
+Remote path mappings in Sonarr and Radarr are removed. They are not part of this setup. The paths below are the same inside every container that mounts `/data`.
 
-`DOCKERSTORAGEDIR` is `/volume1/data`. Library files and both download trees live on that share.
+## Paths
 
-| App | Host path | Path inside the container |
+| What | Path inside the container | On the NAS |
 | --- | --- | --- |
-| Sonarr, Radarr, Unpackerr | `/volume1/data` | `/data` |
-| SABnzbd completed | `/volume1/data/usenet/downloads` | `/downloads/usenet` |
-| SABnzbd incomplete | `/volume1/data/usenet/incomplete-downloads` | `/incomplete-downloads` |
-| qBittorrent | `/volume1/data/torrents` | `/downloads` |
-| Plex, Bazarr | `/volume1/data/media` | `/data/media` |
+| Whole share | `/data` | `/volume1/data` |
+| SABnzbd incomplete | `/data/usenet/incomplete-downloads` | `/volume1/data/usenet/incomplete-downloads` |
+| SABnzbd completed | `/data/usenet/downloads` | `/volume1/data/usenet/downloads` |
+| qBittorrent default save | `/data/torrents` | `/volume1/data/torrents` |
+| qBittorrent movies category | `/data/torrents/movies` | `/volume1/data/torrents/movies` |
+| qBittorrent TV category | `/data/torrents/tv` | `/volume1/data/torrents/tv` |
+| Library (Plex and Bazarr) | `/data/media` | `/volume1/data/media` |
 
-## Remote path mappings
+SABnzbd categories are relative to the completed folder. A category named `tv` is `/data/usenet/downloads/tv`, not a second mount.
 
-In Sonarr and Radarr, the download client host is the NAS LAN address (written here as `192.168.x.x`):
+Plex and Bazarr mount only `/volume1/data/media` at `/data/media`. They do not see the download trees.
 
-| Remote path (what the download client reports) | Local path (what the arr container sees) |
-| --- | --- |
-| `/downloads/usenet` | `/data/usenet/downloads` |
-| `/downloads` | `/data/torrents` |
+## How the apps find each other
 
-SABnzbd's completed folder is `/downloads/usenet` in its own container, which is `/volume1/data/usenet/downloads` on disk. The mapping tells Sonarr and Radarr to open that same directory at `/data/usenet/downloads`. qBittorrent's `/downloads` is `/volume1/data/torrents`, which the arrs open at `/data/torrents`.
+`NETWORK_MODE=bridge` is Docker's default bridge, not a Compose network. Containers on that bridge do not resolve each other's Compose service names. Sonarr and Radarr use the NAS LAN address and the published port:
 
-Hardlinks work because the arr container has all of `/volume1/data` on one mount. The download directory and the library directory are the same filesystem, so Sonarr and Radarr can hardlink a completed file into the library instead of copying it.
+| Download client | Host in Sonarr/Radarr | Port |
+| --- | --- | --- |
+| SABnzbd | `192.168.4.4` | 8775 |
+| qBittorrent | `192.168.4.4` | 8090 |
 
-## Optional alternative
+## qBittorrent, so the import can see the file
 
-[TRaSH Guides](https://trash-guides.info/File-and-Folder-Structure/) describe a tidier layout where the arrs and the download clients mount the same internal paths (`/data/torrents`, `/data/usenet`). Remote path mappings are unnecessary in that layout. This project does not use it. The mappings above are the ones in use. Switching would mean changing volume mounts and the paths already saved in each app, which is a migration, not a fix for a broken import.
+In qBittorrent, set **Seeding Limits** → action to **Pause torrent** / **Stop torrent**. Do not set it to **Remove**. If the torrent is removed when it hits the ratio, the files can be gone before Sonarr or Radarr imports them.
+
+Do not set a **Post-Import Category** in Sonarr or Radarr that moves the files. The import is a hardlink into the library. A category change that relocates the download breaks that.
+
+## What this is
+
+This is the [TRaSH single-share layout](https://trash-guides.info/File-and-Folder-Structure/): one `/data` mount, identical paths in the download clients and the arrs, no remote path mapping. It is the layout on the NAS, not a suggestion beside a different setup.

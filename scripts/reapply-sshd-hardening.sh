@@ -2,8 +2,10 @@
 # Re-apply key-only SSH on Synology DSM 7.
 #
 # DSM updates can replace /etc/ssh/sshd_config and turn password login back on.
-# This script edits that file, checks it with `sshd -t`, and restarts sshd only
-# if the check passes. It does not open ports or change the DSM firewall.
+# This script edits that file, checks it with `/usr/bin/sshd -t`, and restarts
+# sshd only if the check passes. DSM's OpenSSH accepts
+# ChallengeResponseAuthentication and rejects KbdInteractiveAuthentication.
+# The script does not open ports or change the DSM firewall.
 #
 # Cloning the homelab repo does not run this. See docs/ssh-hardening-dsm7.md.
 #
@@ -13,7 +15,7 @@
 #
 # Environment:
 #   SSHD_CONFIG              File to read and write (default /etc/ssh/sshd_config)
-#   SSHD_BIN                 sshd binary (default sshd)
+#   SSHD_BIN                 sshd binary (default /usr/bin/sshd)
 #   HOMES_ROOT               User homes (default /var/services/homes)
 #   I_CONFIRMED_KEY_LOGIN=1  Skip the authorized_keys search after a tested login
 #   SKIP_RESTART=1           Leave sshd running after a successful sshd -t
@@ -21,7 +23,7 @@
 set -euo pipefail
 
 SSHD_CONFIG="${SSHD_CONFIG:-/etc/ssh/sshd_config}"
-SSHD_BIN="${SSHD_BIN:-sshd}"
+SSHD_BIN="${SSHD_BIN:-/usr/bin/sshd}"
 HOMES_ROOT="${HOMES_ROOT:-/var/services/homes}"
 
 usage() {
@@ -91,8 +93,7 @@ check_config() {
   report passwordauthentication no yes
   report pubkeyauthentication yes yes
   report permitrootlogin no yes
-  report kbdinteractiveauthentication no no
-  report challengeresponseauthentication no no
+  report challengeresponseauthentication no yes
 
   if [[ "$failed" -ne 0 ]]; then
     return 1
@@ -144,9 +145,11 @@ remove_directive() {
 
 apply_directives() {
   local file="$1"
+  # DSM's sshd does not recognize KbdInteractiveAuthentication. A leftover
+  # line makes `sshd -t` fail, so drop it instead of setting it.
+  remove_directive KbdInteractiveAuthentication "$file"
   set_directive PubkeyAuthentication yes "$file"
   set_directive PasswordAuthentication no "$file"
-  set_directive KbdInteractiveAuthentication no "$file"
   set_directive ChallengeResponseAuthentication no "$file"
   set_directive PermitRootLogin no "$file"
 }
@@ -194,23 +197,11 @@ validate() {
 }
 
 if ! validate; then
-  if grep -qi 'ChallengeResponseAuthentication' "$err"; then
-    echo "This sshd rejected ChallengeResponseAuthentication. Removing that line and testing again."
-    remove_directive ChallengeResponseAuthentication "$SSHD_CONFIG"
-    if ! validate; then
-      echo "sshd -t failed. Restoring $backup" >&2
-      cat "$err" >&2
-      cp -a "$backup" "$SSHD_CONFIG"
-      rm -f "$err"
-      exit 1
-    fi
-  else
-    echo "sshd -t failed. Restoring $backup" >&2
-    cat "$err" >&2
-    cp -a "$backup" "$SSHD_CONFIG"
-    rm -f "$err"
-    exit 1
-  fi
+  echo "sshd -t failed. Restoring $backup" >&2
+  cat "$err" >&2
+  cp -a "$backup" "$SSHD_CONFIG"
+  rm -f "$err"
+  exit 1
 fi
 rm -f "$err"
 

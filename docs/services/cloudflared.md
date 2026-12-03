@@ -10,7 +10,7 @@ Outbound connector for Cloudflare Tunnel, when it is running. The home router do
 
 ## Reachability
 
-A tunnel connector only needs outbound HTTPS. TODO: list the hostnames and the internal URL each one targets, if they should be public at all. Examples used in this repo are `plex.example.com` and `hp.example.com`.
+A tunnel connector only needs outbound HTTPS. TODO: list the hostnames and the internal URL each one targets, if they should be public at all.
 
 ## Template
 

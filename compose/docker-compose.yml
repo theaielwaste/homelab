@@ -1,6 +1,6 @@
 # Container Manager project: arr-compose
-# Sanitized from the live project. Differences from the NAS copy are listed
-# in compose/README.md under "Changes from the NAS copy".
+# Matches the project on the DS218+. Every service, including qBittorrent,
+# dockerproxy, Homepage, and Watchtower, uses the same json-file log cap.
 
 services:
   # Radarr
@@ -25,6 +25,8 @@ services:
     volumes:
       - ${DOCKERCONFDIR}/radarr:/config
       - ${DOCKERSTORAGEDIR}:/data
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # Sonarr
   # mkdir -p /volume1/docker/appdata/sonarr
@@ -48,6 +50,8 @@ services:
     volumes:
       - ${DOCKERCONFDIR}/sonarr:/config
       - ${DOCKERSTORAGEDIR}:/data
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # Bazarr
   # mkdir -p /volume1/docker/appdata/bazarr
@@ -73,6 +77,8 @@ services:
     volumes:
       - ${DOCKERCONFDIR}/bazarr:/config
       - ${DOCKERSTORAGEDIR}/media:/data/media
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # Prowlarr
   # mkdir -p /volume1/docker/appdata/prowlarr
@@ -96,6 +102,8 @@ services:
       - ARGS=
     volumes:
       - ${DOCKERCONFDIR}/prowlarr:/config:rw
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # SABnzbd
   # mkdir -p /volume1/docker/appdata/sabnzbd
@@ -117,9 +125,8 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - ${DOCKERCONFDIR}/sabnzbd:/config:rw
-      - ${DOCKERSTORAGEDIR}/usenet/downloads:/downloads/usenet:rw
-      - ${DOCKERSTORAGEDIR}/usenet/incomplete-downloads:/incomplete-downloads:rw
+      - ${DOCKERCONFDIR}/sabnzbd:/config
+      - ${DOCKERSTORAGEDIR}:/data
 
   # qBittorrent
   # mkdir -p /volume1/docker/appdata/qbittorrent
@@ -144,7 +151,7 @@ services:
       - WEBUI_PORT=${QBITTORRENT_WEBUI_PORT}
     volumes:
       - ${DOCKERCONFDIR}/qbittorrent:/config
-      - ${DOCKERSTORAGEDIR}/torrents:/downloads
+      - ${DOCKERSTORAGEDIR}:/data
 
   # Seerr
   # mkdir -p /volume1/docker/appdata/seerr
@@ -170,6 +177,8 @@ services:
       - ${DOCKERCONFDIR}/seerr:/config
     security_opt:
       - no-new-privileges:true
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # Tautulli
   # mkdir -p /volume1/docker/appdata/tautulli
@@ -189,9 +198,11 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-      - UMASK=022
+      - UMASK=002
     volumes:
       - ${DOCKERCONFDIR}/tautulli:/config
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # Unpackerr
   # mkdir -p /volume1/docker/appdata/unpackerr
@@ -215,12 +226,11 @@ services:
       - ${DOCKERSTORAGEDIR}:/data
     security_opt:
       - no-new-privileges:true
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
   # Plex
   # mkdir -p /volume1/docker/appdata/plex
-  # linuxserver/plex on the host network. Custom server access URLs are set
-  # in Plex (Settings → Network), not with a compose variable.
-  # https://trash-guides.info/Hardlinks/How-to-setup-for/Synology/
   plex:
     container_name: plex
     image: linuxserver/plex:latest
@@ -235,19 +245,37 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-      - PLEX_CLAIM=${PLEX_CLAIM}
-      - VERSION=docker
+      - PLEX_CLAIM=${PLEX_CLAIM_TOKEN}
+      - VERSION=${PLEX_VERSION}
     volumes:
       - ${DOCKERCONFDIR}/plex:/config:rw
       - ${DOCKERSTORAGEDIR}/media:/data/media:rw
 
-  # Homepage
-  # mkdir -p /volume1/docker/appdata/homepage/config
-  homepage:
-    container_name: homepage
-    image: ghcr.io/gethomepage/homepage:latest
+  dockerproxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: dockerproxy
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    environment:
+      - CONTAINERS=1   # list containers and their status
+      - INFO=1
+      - POST=0         # block all write actions
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
     restart: unless-stopped
-    network_mode: ${NETWORK_MODE}
+    # no ports: only reachable by other containers on this network
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
     logging:
       driver: json-file
       options:
@@ -256,9 +284,31 @@ services:
     ports:
       - 3000:3000
     environment:
-      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
       - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS}
     volumes:
-      - ${DOCKERCONFDIR}/homepage/config:/app/config
-      # Read-only Docker API. A socket proxy is the tighter option. See compose/README.md.
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${DOCKERCONFDIR}/homepage:/app/config
+    depends_on:
+      - dockerproxy
+    restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    environment:
+      - TZ=${TZ}
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *     # 4:00 AM daily (6-field cron, seconds first)
+      - WATCHTOWER_CLEANUP=true             # delete old images after updating
+      - WATCHTOWER_LABEL_ENABLE=true        # only update containers you opt in
+      - WATCHTOWER_INCLUDE_RESTARTING=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped

@@ -1,6 +1,6 @@
 # Bazarr
 
-Subtitles for the library in arr-compose.
+Subtitles for the library in arr-compose. Opted in to Watchtower. It mounts only `/volume1/data/media` at `/data/media`, not the download trees.
 
 ## Role
 

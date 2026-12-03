@@ -1,6 +1,6 @@
 # Prowlarr
 
-Indexer manager for Sonarr and Radarr. Config only. It does not mount `/volume1/data`.
+Indexer manager for Sonarr and Radarr. Config only. It does not mount `/volume1/data`. Opted in to Watchtower. Sonarr and Radarr reach it at `192.168.4.4:9696`, not by the name `prowlarr`, because they are on the default bridge.
 
 ## How it runs
 

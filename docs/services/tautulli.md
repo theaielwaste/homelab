@@ -11,9 +11,9 @@ Plex statistics in arr-compose. It does not mount the media share.
 | Network | `${NETWORK_MODE}` (`bridge`) |
 | NAS port | 8181 → container 8181 |
 | Config | `/volume1/docker/appdata/tautulli` → `/config` |
-| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 022 |
+| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 002 |
 
-`UMASK` here is 022. The other linuxserver apps in this project use 002.
+Tautulli is opted in to Watchtower. [watchtower.md](watchtower.md).
 
 ## Not in this repo
 

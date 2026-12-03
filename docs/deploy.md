@@ -18,7 +18,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Set `HOMEPAGE_ALLOWED_HOSTS` to the NAS LAN address and the real homepage hostname. Set `PLEX_CLAIM` only while claiming the server, then clear it. Leave the paths, ids, timezone, and log limits as they are. They already match this NAS.
+`HOMEPAGE_ALLOWED_HOSTS` is already `192.168.4.4:3000`. Set `PLEX_CLAIM_TOKEN` only while claiming the server, then clear it. `PLEX_VERSION` stays `docker`. Leave the paths, ids, timezone, and log limits as they are.
 
 `.env` is gitignored. Check with `git check-ignore -v .env` before any commit.
 
@@ -28,9 +28,9 @@ From `compose/` in a clone:
 docker compose --env-file ../.env config
 ```
 
-`docker compose config` prints `PLEX_CLAIM` to the terminal. Do not paste that output into a ticket or a screenshot.
+`docker compose config` prints `PLEX_CLAIM_TOKEN` if it is set. Do not paste that output into a ticket or a screenshot.
 
-Read [../compose/README.md](../compose/README.md) before replacing the project in Container Manager. The committed file drops Plex variables the linuxserver image never read, mounts Homepage's Docker socket read-only, and adds qBittorrent log limits.
+The committed file is the live project, including Watchtower, dockerproxy, the single `/data` mounts, and json-file log limits on every service. Read [../compose/README.md](../compose/README.md) before replacing the project in Container Manager.
 
 ## Start
 

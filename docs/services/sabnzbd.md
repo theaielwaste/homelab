@@ -1,10 +1,19 @@
 # SABnzbd
 
-Usenet download client in arr-compose. This project does not run NZBGet. The old `NZBGET_USER` and `NZBGET_PASS` entries were unused and are not in `.env.example`.
+Usenet client in arr-compose. This project does not run NZBGet. SABnzbd is not opted in to Watchtower. See [watchtower.md](watchtower.md).
 
-## Role
+## Paths
 
-Sonarr and Radarr send usenet grabs here. Completed files land in `/downloads/usenet` inside this container, which is `/volume1/data/usenet/downloads` on the host. The arrs reach that directory through a remote path mapping (`/downloads/usenet` → `/data/usenet/downloads`). See [../downloads.md](../downloads.md).
+The container mounts `/volume1/data` at `/data`, the same path Sonarr and Radarr use. No remote path mapping.
+
+| | Path |
+| --- | --- |
+| Incomplete | `/data/usenet/incomplete-downloads` |
+| Completed | `/data/usenet/downloads` |
+
+Categories are relative to the completed folder. A category `tv` is `/data/usenet/downloads/tv`.
+
+Sonarr and Radarr connect to `192.168.4.4` port **8775** (container port 8080). They are on the default bridge, so the service name `sabnzbd` does not resolve between them.
 
 ## How it runs
 
@@ -13,13 +22,14 @@ Sonarr and Radarr send usenet grabs here. Completed files land in `/downloads/us
 | Image | `linuxserver/sabnzbd` (no tag pinned) |
 | Restart | `always` |
 | Network | `${NETWORK_MODE}` (`bridge`) |
-| NAS ports | 8775 → container 8080, 9093 → container 9090 |
+| NAS ports | 8775 → 8080, 9093 → 9090 |
 | Config | `/volume1/docker/appdata/sabnzbd` → `/config` |
-| Complete | `/volume1/data/usenet/downloads` → `/downloads/usenet` |
-| Incomplete | `/volume1/data/usenet/incomplete-downloads` → `/incomplete-downloads` |
+| Data | `/volume1/data` → `/data` |
 | Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago |
 
-LinuxServer publishes 8080 as the web UI and 9090 as the second listener. This project maps them to 8775 and 9093 on the NAS.
+LinuxServer uses 8080 for the web UI and 9090 for the second listener. This project publishes them as 8775 and 9093.
+
+json-file log limits match the other services. [../downloads.md](../downloads.md).
 
 ## Not in this repo
 
@@ -27,4 +37,4 @@ The SABnzbd API key and news-server passwords.
 
 ## TODO
 
-- [ ] Pin an image tag when Container Manager shows the one that is running
+- [ ] Pin an image tag when you want one other than the untagged `linuxserver/sabnzbd`

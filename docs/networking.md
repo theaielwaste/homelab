@@ -23,7 +23,7 @@ TODO:
 
 ## Cloudflare Tunnel
 
-`cloudflared` is not a service in the arr-compose project. The original overview still lists it as the outbound connector for Cloudflare Tunnel. Public names are routed in Cloudflare. The committed examples of those names are `plex.example.com` and `hp.example.com`. Real hostnames stay in the Cloudflare dashboard and in `.env` on the NAS (`HOMEPAGE_ALLOWED_HOSTS`), not in git. There is no tunnel token in this project's `.env`.
+`cloudflared` is not a service in the arr-compose project. The original overview still lists it as the outbound connector for Cloudflare Tunnel. Public names, if any, stay in the Cloudflare dashboard. There is no tunnel token in this project's `.env`. Homepage's allowed host is the LAN address `192.168.4.4:3000`, not a public name.
 
 TODO:
 
@@ -50,7 +50,11 @@ TODO:
 
 ## LAN
 
-The DS218+ has a single 1GbE port. SMB shares are served from DSM. The NAS LAN address is written in this repo as `192.168.x.x` (Homepage's allowed hosts, and the Sonarr/Radarr remote-path host). The real address stays on the NAS.
+The DS218+ has a single 1GbE port. SMB shares are served from DSM. The stack's LAN address is **192.168.4.4**.
+
+Services with `network_mode: bridge` (`NETWORK_MODE` in `.env`) join Docker's default bridge. They do not get Compose DNS names for each other. Sonarr, Radarr, Seerr, and the other bridged apps use `192.168.4.4` and the published port (SABnzbd 8775, qBittorrent 8090, and the rest of the table in the README).
+
+dockerproxy and Homepage do not set `network_mode`. They are on the Compose project network, and Homepage's `docker.yaml` points at `dockerproxy` port 2375. Watchtower uses the Docker socket and does not call the other containers by name.
 
 ## tun.ko, if a VPN container is added later
 
