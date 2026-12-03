@@ -10,44 +10,47 @@ B.S. Computer Science, University of Iowa. Open to hybrid technical support and 
 
 ## Architecture
 
-Remote admin stays on the tailnet. Cloudflare reaches only `cloudflared`. Which public hostnames the tunnel serves are not listed here (TODO). Pi-hole, DSM, and SSH are for the LAN and the tailnet.
+The media stack is one Container Manager project, **arr-compose**. Remote admin stays on the tailnet. Cloudflare Tunnel is how selected HTTP names are published, and the router still forwards no ports. The tunnel connector, Pi-hole, and Dozzle are not services in arr-compose.
 
 ```mermaid
 flowchart TB
   internet[Internet]
   router["Home router · no inbound port forwards"]
-  cf["Cloudflare DNS and Tunnel"]
+  cf["Cloudflare Tunnel"]
 
   subgraph tailnet ["Tailscale · MagicDNS · device ACLs"]
     clients["macOS, Windows, Linux, iOS"]
   end
 
-  subgraph nas ["Synology DS218+ · 2-bay SHR · Btrfs"]
-    dsm["DSM 7 · SMB · backups · firewall · SSH"]
-    cloudflared[cloudflared]
-    pihole[Pi-hole]
-    media["Media pipeline<br/>Prowlarr, Sonarr, Radarr, Bazarr, qBittorrent, Plex"]
-    observe["Tautulli · Dozzle"]
+  subgraph nas ["DS218+ · project arr-compose"]
+    dsm["DSM 7 · /volume1/data · appdata"]
+    plex["Plex · host network"]
+    arrs["Sonarr · Radarr · Bazarr · Prowlarr · Seerr"]
+    grabs["SABnzbd · qBittorrent · Unpackerr"]
+    dash["Tautulli · Homepage"]
   end
 
-  internet --> cf --> cloudflared
+  internet --> cf --> dsm
   internet --- router --- dsm
   clients -->|"tailnet"| dsm
-  dsm --> cloudflared
-  dsm --> pihole
-  dsm --> media
-  dsm --> observe
+  dsm --> plex
+  dsm --> arrs
+  dsm --> grabs
+  dsm --> dash
+  grabs --> arrs
+  arrs --> plex
 ```
 
-The media pipeline, in the order these apps are meant to work:
+How a file moves:
 
-1. **Prowlarr** keeps indexers and hands them to Sonarr and Radarr.
-2. **Sonarr** (series) and **Radarr** (movies) send grabs to **qBittorrent**.
-3. Completed downloads are imported into the library folders **Plex** reads.
-4. **Bazarr** handles subtitles for that library.
-5. **Tautulli** reads Plex activity. **Dozzle** reads container logs.
+1. **Prowlarr** holds indexers for **Sonarr** (series) and **Radarr** (movies).
+2. Usenet grabs go to **SABnzbd**. Torrent grabs go to **qBittorrent** (web UI on port 8090).
+3. **Unpackerr** extracts archives on `/volume1/data`.
+4. Sonarr and Radarr import through Remote Path Mappings and hardlink into the library. Both mount the whole data share. Details: [docs/downloads.md](docs/downloads.md).
+5. **Bazarr** writes subtitles next to the media. **Plex** (`linuxserver/plex`, host network) plays `/volume1/data/media`.
+6. **Seerr** takes requests. **Tautulli** records Plex. **Homepage** is the dashboard.
 
-Indexer names, root folders, and quality profiles are not in git. TODO: record them in the service notes if they belong in a public portfolio.
+This project does not run Huntarr, Overseerr, Readarr, or NZBGet. Indexer names and quality profiles are not in git.
 
 ## Hardware
 
@@ -62,23 +65,28 @@ Published model specs (CPU, memory slots, ports) and the TODOs for this unit's d
 
 ## Services
 
-| Service | What it does | Notes |
+Container Manager project **arr-compose**. Config root `/volume1/docker/appdata`. Data share `/volume1/data`. `PUID` 1027, `PGID` 65536, `America/Chicago`.
+
+| Service | What it does | Published on the NAS |
 | --- | --- | --- |
-| [cloudflared](docs/services/cloudflared.md) | Outbound tunnel for HTTP I choose to publish | Token stays in `.env` |
-| [Pi-hole](docs/services/pihole.md) | Network-wide DNS filtering | TODO: which clients use it |
-| [Prowlarr](docs/services/prowlarr.md) | Indexer manager for the media apps | |
-| [Sonarr](docs/services/sonarr.md) | Series automation | |
-| [Radarr](docs/services/radarr.md) | Movie automation | |
-| [Bazarr](docs/services/bazarr.md) | Subtitles | |
-| [qBittorrent](docs/services/qbittorrent.md) | Download client | Web UI only in the template |
-| [Plex](docs/services/plex.md) | Media server | |
-| [Tautulli](docs/services/tautulli.md) | Plex statistics | |
-| [Dozzle](docs/services/dozzle.md) | Live container logs | Docker socket is read-only |
+| [Prowlarr](docs/services/prowlarr.md) | Indexers for Sonarr and Radarr | 9696 |
+| [Sonarr](docs/services/sonarr.md) | Series | 8989 |
+| [Radarr](docs/services/radarr.md) | Movies | 7878 |
+| [Bazarr](docs/services/bazarr.md) | Subtitles | 6767 |
+| [SABnzbd](docs/services/sabnzbd.md) | Usenet downloads | 8775 → container 8080, 9093 → 9090 |
+| [qBittorrent](docs/services/qbittorrent.md) | Torrent downloads | Web UI 8090, listen 9854 tcp/udp |
+| [Unpackerr](docs/services/unpackerr.md) | Extracts archives under `/volume1/data` | No port |
+| [Seerr](docs/services/seerr.md) | Requests (`ghcr.io/hotio/seerr`) | 5055 |
+| [Plex](docs/services/plex.md) | Media server, host network | 32400 on the host |
+| [Tautulli](docs/services/tautulli.md) | Plex statistics | 8181 |
+| [Homepage](docs/services/homepage.md) | Dashboard | 3000 |
+
+Pi-hole, cloudflared, and Dozzle were named in the original overview and are not part of this project. Notes: [Pi-hole](docs/services/pihole.md), [cloudflared](docs/services/cloudflared.md), [Dozzle](docs/services/dozzle.md).
 
 ## Networking and remote access
 
 - **Tailscale** connects the NAS and my devices (macOS, Windows, Linux, iOS). MagicDNS provides names. Device ACLs limit who can talk to whom. The ACL text is not in this repo.
-- **Cloudflare Tunnel** (`cloudflared`) makes outbound connections for public HTTP names. DNS for those names is routed at Cloudflare. No inbound hole is required for the tunnel.
+- **Cloudflare Tunnel** publishes selected HTTP names without an inbound hole. The connector is not a service in arr-compose. Example names in this repo are `plex.example.com` and `hp.example.com`.
 - **The router forwards no ports.** SSH, DSM, and container UIs are not exposed on the public internet by the router. SSH is key-only and limited by the DSM firewall. Write-up: [docs/ssh-hardening-dsm7.md](docs/ssh-hardening-dsm7.md).
 
 Details, including what is still unknown: [docs/networking.md](docs/networking.md).
@@ -92,13 +100,14 @@ The DS218+ runs backups, and the volume is SHR on Btrfs. SHR tolerates a single 
 ```
 .
 ├── README.md
-├── .env.example          # blank variables, safe to commit
+├── .env.example          # arr-compose values; secrets are CHANGEME
 ├── .gitignore            # ignores .env, keys, tokens, overrides
 ├── compose/
 │   ├── docker-compose.yml
 │   └── README.md
 ├── docs/
 │   ├── hardware.md
+│   ├── downloads.md
 │   ├── networking.md
 │   ├── backups.md
 │   ├── deploy.md
@@ -113,17 +122,17 @@ Automation in Bash, Zsh, and PowerShell is part of how I work. Those scripts are
 
 ## Deploy
 
-The stack runs in Container Manager. To review or recreate it from this template:
+The stack runs as Container Manager project `arr-compose`. Differences between this file and the copy on the NAS are listed in [compose/README.md](compose/README.md) so they can be mirrored there.
 
-1. Copy `.env.example` to `.env` and fill in every TODO from the live NAS.
-2. From `compose/`, run `docker compose config` and read the resolved file.
-3. Start it with Container Manager or `docker compose up -d` over SSH on the tailnet.
+1. Copy `.env.example` to `.env` next to the compose file. Set `PLEX_CLAIM` only while claiming Plex, and set `HOMEPAGE_ALLOWED_HOSTS` to the real LAN address and homepage hostname.
+2. From `compose/`, run `docker compose --env-file ../.env config`.
+3. Update the existing `arr-compose` project. Do not start a second project with the same container names.
 
 Full steps and the rollback note: [docs/deploy.md](docs/deploy.md).
 
 ## Secrets
 
-Passwords, tunnel tokens, Tailscale auth keys, and web UI credentials do not belong in git. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), private keys, `authorized_keys`, and common credential filenames. The Compose file requires those values at runtime and ships with none of them.
+Passwords, tunnel tokens, Tailscale auth keys, the Plex claim code, and web UI credentials do not belong in git. `.env.example` has the real paths, ids, and timezone, and uses `CHANGEME` for `PLEX_CLAIM`. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), private keys, `authorized_keys`, and common credential filenames. The LAN address is written as `192.168.x.x`. Service hostnames in git are `plex.example.com` and `hp.example.com`.
 
 ## Skills this repo shows
 

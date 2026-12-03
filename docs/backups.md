@@ -6,7 +6,7 @@ The DS218+ runs backups. This repo does not yet name the app, the schedule, or t
 
 - Storage is a **2-bay SHR** volume on **Btrfs**.
 - DSM is used for backup tasks, along with SMB and Docker.
-- Container config and media live on that volume. The share names are a TODO in [hardware.md](hardware.md).
+- Container config is under `/volume1/docker/appdata`. The library and downloads are the single share `/volume1/data`. The backup job that copies those shares is still unnamed in git.
 
 ## SHR is not a backup
 

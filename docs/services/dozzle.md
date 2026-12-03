@@ -1,6 +1,8 @@
 # Dozzle
 
-Live logs for the Docker containers on the DS218+.
+Not a service in Container Manager project arr-compose. The original overview lists it for live container logs. TODO: confirm it still runs outside that project. Log caps for the arr-compose services are the json-file limits in `.env` (`DOCKERLOGGING_MAXFILE`, `DOCKERLOGGING_MAXSIZE`).
+
+Live logs for Docker containers, when Dozzle is running.
 
 ## Role
 
@@ -8,13 +10,11 @@ Dozzle tails container logs in a browser. It is the quick check when a media app
 
 ## Reachability
 
-Template host port: `DOZZLE_PORT`, container port 8080. Keep this on the LAN or the tailnet. The template does not put it on Cloudflare Tunnel.
-
-The template mounts `/var/run/docker.sock` read-only. That socket can inspect and, with a read-write mount, control the Docker daemon. Read-only is the template default. TODO: confirm the live container is mounted the same way, and whether Dozzle itself has a login. If the UI has no login, the DSM firewall and Tailscale ACLs are what keep it private.
+Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml). Homepage, which is in arr-compose, is the service that mounts the Docker socket. That mount is read-only, and a socket proxy is the tighter option. See [homepage.md](homepage.md).
 
 ## Template
 
-Service `dozzle`. Suggested image: `amir20/dozzle:<tag>`. No config volume.
+TODO: image tag and host port, if Dozzle is still installed.
 
 ## Not in this repo
 

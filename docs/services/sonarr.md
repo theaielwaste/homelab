@@ -1,35 +1,32 @@
 # Sonarr
 
-Series automation. Part of the media pipeline on the DS218+.
+Series automation in project arr-compose.
 
 ## Role
 
-Sonarr watches for series episodes, sends downloads to qBittorrent, and imports completed files into the library Plex reads. Bazarr can attach to it for subtitles. Prowlarr can feed it indexers.
+Sonarr watches for episodes, sends usenet grabs to SABnzbd and torrent grabs to qBittorrent, and imports them into the library on `/volume1/data`. Import uses Remote Path Mappings so a hardlink stays on the one data share. See [../downloads.md](../downloads.md).
 
-TODO: root folders, quality profile, and the qBittorrent category actually configured. Those are local choices and are not in git.
+Prowlarr can feed it indexers. Bazarr can attach for subtitles. Quality profiles and categories are still only in the app.
 
-## Reachability
+## How it runs
 
-Template host port: `SONARR_PORT`, container port 8989. LAN or Tailscale. TODO: public tunnel hostname, if one exists.
+| | |
+| --- | --- |
+| Image | `linuxserver/sonarr:latest` |
+| Restart | `unless-stopped` |
+| Network | `${NETWORK_MODE}` (`bridge`) |
+| NAS port | 8989 → container 8989 |
+| Config | `/volume1/docker/appdata/sonarr` → `/config` |
+| Data | `/volume1/data` → `/data` |
+| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 002 |
 
-## Template
-
-Service `sonarr`. Suggested image: `lscr.io/linuxserver/sonarr:<tag>`.
-
-Mounts:
-
-- config → `/config`
-- `MEDIA_PATH` → `/data`
-- `DOWNLOADS_PATH` → `/downloads`
-
-Sonarr, Radarr, Bazarr, qBittorrent, and Plex share `MEDIA_PATH` in the template so imports land where Plex looks. TODO: split TV and movies into separate host paths if that is how the shares are actually laid out. One variable is a placeholder, not a claim that everything is a single folder.
+Log files are capped with the shared json-file limits in `.env`.
 
 ## Not in this repo
 
-The Sonarr API key, indexer keys, and release-profile tweaks.
+The Sonarr API key and indexer keys.
 
 ## TODO
 
-- [ ] Image tag, host path, host port
-- [ ] Root folder and quality profile
-- [ ] Download client category
+- [ ] Root folder and quality profile, if they belong in a public note
+- [ ] Download client categories

@@ -1,166 +1,264 @@
-# Sanitized deploy template for the DS218+ stack.
-# Container Manager on the NAS is the source of truth for the running project.
-# Fill .env from that project before using this file. See compose/README.md.
-
-name: homelab
+# Container Manager project: arr-compose
+# Sanitized from the live project. Differences from the NAS copy are listed
+# in compose/README.md under "Changes from the NAS copy".
 
 services:
-  cloudflared:
-    image: ${CLOUDFLARED_IMAGE:?Set CLOUDFLARED_IMAGE}
-    container_name: cloudflared
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN}
-    networks:
-      - homelab
-
-  pihole:
-    image: ${PIHOLE_IMAGE:?Set PIHOLE_IMAGE}
-    container_name: pihole
-    restart: unless-stopped
-    environment:
-      TZ: ${TZ:?Set TZ}
-      # v5 and v6 images read different password variables. Set both from one secret.
-      WEBPASSWORD: ${PIHOLE_WEBPASSWORD:?Set PIHOLE_WEBPASSWORD}
-      FTLCONF_webserver_api_password: ${PIHOLE_WEBPASSWORD:?Set PIHOLE_WEBPASSWORD}
-    volumes:
-      - ${PIHOLE_CONFIG_PATH:?Set PIHOLE_CONFIG_PATH}:/etc/pihole
-      - ${PIHOLE_DNSMASQ_PATH:?Set PIHOLE_DNSMASQ_PATH}:/etc/dnsmasq.d
-    ports:
-      - "${PIHOLE_DNS_PORT:?Set PIHOLE_DNS_PORT}:53/tcp"
-      - "${PIHOLE_DNS_PORT:?Set PIHOLE_DNS_PORT}:53/udp"
-      - "${PIHOLE_WEB_PORT:?Set PIHOLE_WEB_PORT}:80/tcp"
-    networks:
-      - homelab
-
-  prowlarr:
-    image: ${PROWLARR_IMAGE:?Set PROWLARR_IMAGE}
-    container_name: prowlarr
-    restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-    volumes:
-      - ${PROWLARR_CONFIG_PATH:?Set PROWLARR_CONFIG_PATH}:/config
-    ports:
-      - "${PROWLARR_PORT:?Set PROWLARR_PORT}:9696"
-    networks:
-      - homelab
-
-  sonarr:
-    image: ${SONARR_IMAGE:?Set SONARR_IMAGE}
-    container_name: sonarr
-    restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-    volumes:
-      - ${SONARR_CONFIG_PATH:?Set SONARR_CONFIG_PATH}:/config
-      - ${MEDIA_PATH:?Set MEDIA_PATH}:/data
-      - ${DOWNLOADS_PATH:?Set DOWNLOADS_PATH}:/downloads
-    ports:
-      - "${SONARR_PORT:?Set SONARR_PORT}:8989"
-    networks:
-      - homelab
-
+  # Radarr
+  # mkdir -p /volume1/docker/appdata/radarr
   radarr:
-    image: ${RADARR_IMAGE:?Set RADARR_IMAGE}
     container_name: radarr
+    image: linuxserver/radarr:latest
     restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-    volumes:
-      - ${RADARR_CONFIG_PATH:?Set RADARR_CONFIG_PATH}:/config
-      - ${MEDIA_PATH:?Set MEDIA_PATH}:/data
-      - ${DOWNLOADS_PATH:?Set DOWNLOADS_PATH}:/downloads
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - "${RADARR_PORT:?Set RADARR_PORT}:7878"
-    networks:
-      - homelab
+      - 7878:7878
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+    volumes:
+      - ${DOCKERCONFDIR}/radarr:/config
+      - ${DOCKERSTORAGEDIR}:/data
 
+  # Sonarr
+  # mkdir -p /volume1/docker/appdata/sonarr
+  sonarr:
+    container_name: sonarr
+    image: linuxserver/sonarr:latest
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    ports:
+      - 8989:8989
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+    volumes:
+      - ${DOCKERCONFDIR}/sonarr:/config
+      - ${DOCKERSTORAGEDIR}:/data
+
+  # Bazarr
+  # mkdir -p /volume1/docker/appdata/bazarr
   bazarr:
-    image: ${BAZARR_IMAGE:?Set BAZARR_IMAGE}
     container_name: bazarr
+    image: linuxserver/bazarr:latest
     restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-    volumes:
-      - ${BAZARR_CONFIG_PATH:?Set BAZARR_CONFIG_PATH}:/config
-      - ${MEDIA_PATH:?Set MEDIA_PATH}:/data
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - "${BAZARR_PORT:?Set BAZARR_PORT}:6767"
-    networks:
-      - homelab
+      - 6767:6767
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - CONFIG_DIR=/config
+      - APP_DIR=/app
+      - UMASK=002
+    volumes:
+      - ${DOCKERCONFDIR}/bazarr:/config
+      - ${DOCKERSTORAGEDIR}/media:/data/media
 
+  # Prowlarr
+  # mkdir -p /volume1/docker/appdata/prowlarr
+  prowlarr:
+    container_name: prowlarr
+    image: linuxserver/prowlarr:latest
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    ports:
+      - 9696:9696
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+      - ARGS=
+    volumes:
+      - ${DOCKERCONFDIR}/prowlarr:/config:rw
+
+  # SABnzbd
+  # mkdir -p /volume1/docker/appdata/sabnzbd
+  sabnzbd:
+    container_name: sabnzbd
+    image: linuxserver/sabnzbd
+    restart: always
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    ports:
+      - 8775:8080
+      - 9093:9090
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKERCONFDIR}/sabnzbd:/config:rw
+      - ${DOCKERSTORAGEDIR}/usenet/downloads:/downloads/usenet:rw
+      - ${DOCKERSTORAGEDIR}/usenet/incomplete-downloads:/incomplete-downloads:rw
+
+  # qBittorrent
+  # mkdir -p /volume1/docker/appdata/qbittorrent
   qbittorrent:
-    image: ${QBITTORRENT_IMAGE:?Set QBITTORRENT_IMAGE}
     container_name: qbittorrent
+    image: linuxserver/qbittorrent:latest
     restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-      WEBUI_PORT: "8080"
-    volumes:
-      - ${QBITTORRENT_CONFIG_PATH:?Set QBITTORRENT_CONFIG_PATH}:/config
-      - ${DOWNLOADS_PATH:?Set DOWNLOADS_PATH}:/downloads
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - "${QBITTORRENT_PORT:?Set QBITTORRENT_PORT}:8080"
-    networks:
-      - homelab
+      - 9854:9854/tcp
+      - 9854:9854/udp
+      - 8090:8090/tcp
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=${QBITTORRENT_WEBUI_PORT}
+    volumes:
+      - ${DOCKERCONFDIR}/qbittorrent:/config
+      - ${DOCKERSTORAGEDIR}/torrents:/downloads
 
-  plex:
-    image: ${PLEX_IMAGE:?Set PLEX_IMAGE}
-    container_name: plex
+  # Seerr
+  # mkdir -p /volume1/docker/appdata/seerr
+  seerr:
+    container_name: seerr
+    image: ghcr.io/hotio/seerr
     restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-      PLEX_CLAIM: ${PLEX_CLAIM:-}
-    volumes:
-      - ${PLEX_CONFIG_PATH:?Set PLEX_CONFIG_PATH}:/config
-      - ${MEDIA_PATH:?Set MEDIA_PATH}:/data
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - "${PLEX_PORT:?Set PLEX_PORT}:32400"
-    networks:
-      - homelab
+      - 5055:5055
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+      - WEBUI_PORTS=5055/tcp
+    volumes:
+      - ${DOCKERCONFDIR}/seerr:/config
+    security_opt:
+      - no-new-privileges:true
 
+  # Tautulli
+  # mkdir -p /volume1/docker/appdata/tautulli
   tautulli:
-    image: ${TAUTULLI_IMAGE:?Set TAUTULLI_IMAGE}
     container_name: tautulli
+    image: linuxserver/tautulli:latest
     restart: unless-stopped
-    environment:
-      PUID: ${PUID:?Set PUID}
-      PGID: ${PGID:?Set PGID}
-      TZ: ${TZ:?Set TZ}
-    volumes:
-      - ${TAUTULLI_CONFIG_PATH:?Set TAUTULLI_CONFIG_PATH}:/config
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - "${TAUTULLI_PORT:?Set TAUTULLI_PORT}:8181"
-    networks:
-      - homelab
-
-  dozzle:
-    image: ${DOZZLE_IMAGE:?Set DOZZLE_IMAGE}
-    container_name: dozzle
-    restart: unless-stopped
+      - 8181:8181
     environment:
-      TZ: ${TZ:?Set TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=022
     volumes:
+      - ${DOCKERCONFDIR}/tautulli:/config
+
+  # Unpackerr
+  # mkdir -p /volume1/docker/appdata/unpackerr
+  unpackerr:
+    container_name: unpackerr
+    image: ghcr.io/hotio/unpackerr
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK=002
+    volumes:
+      - ${DOCKERCONFDIR}/unpackerr:/config
+      - ${DOCKERSTORAGEDIR}:/data
+    security_opt:
+      - no-new-privileges:true
+
+  # Plex
+  # mkdir -p /volume1/docker/appdata/plex
+  # linuxserver/plex on the host network. Custom server access URLs are set
+  # in Plex (Settings → Network), not with a compose variable.
+  # https://trash-guides.info/Hardlinks/How-to-setup-for/Synology/
+  plex:
+    container_name: plex
+    image: linuxserver/plex:latest
+    restart: always
+    network_mode: host
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - PLEX_CLAIM=${PLEX_CLAIM}
+      - VERSION=docker
+    volumes:
+      - ${DOCKERCONFDIR}/plex:/config:rw
+      - ${DOCKERSTORAGEDIR}/media:/data/media:rw
+
+  # Homepage
+  # mkdir -p /volume1/docker/appdata/homepage/config
+  homepage:
+    container_name: homepage
+    image: ghcr.io/gethomepage/homepage:latest
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    ports:
+      - 3000:3000
+    environment:
+      - TZ=${TZ}
+      - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS}
+    volumes:
+      - ${DOCKERCONFDIR}/homepage/config:/app/config
+      # Read-only Docker API. A socket proxy is the tighter option. See compose/README.md.
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    ports:
-      - "${DOZZLE_PORT:?Set DOZZLE_PORT}:8080"
-    networks:
-      - homelab
-
-networks:
-  homelab:
-    name: homelab

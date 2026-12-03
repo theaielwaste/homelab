@@ -6,7 +6,8 @@ Recorded in this repo:
 
 - **Model:** Synology DS218+
 - **Volume:** 2-bay Synology Hybrid RAID (SHR), filesystem Btrfs
-- **Workloads on the box:** Container Manager (Docker), SMB shares, backups, SSH, DSM firewall
+- **Workloads on the box:** Container Manager project `arr-compose`, SMB shares, backups, SSH, DSM firewall
+- **Paths in that project:** configs at `/volume1/docker/appdata`; library and downloads on one share, `/volume1/data`
 - **OS line:** DSM 7. The installed build number is a TODO.
 
 ## Published DS218+ specs
@@ -31,6 +32,6 @@ Synology lists DSM 7.4 as the last upgradable DSM version for the DS218+ ([Synol
 - [ ] DSM version and update channel (for example 7.2.x versus 7.4.x)
 - [ ] Installed RAM (stock 2 GB or expanded, and the module if expanded)
 - [ ] Disk models, capacities, and which bay is which
-- [ ] Volume and shared-folder names (media, downloads, docker configs, backups)
+- [ ] Backup destination share, if it is separate from `/volume1/data`
 - [ ] UPS, if any
 - [ ] Whether Plex is set to use the hardware transcoding engine

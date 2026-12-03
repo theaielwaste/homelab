@@ -1,6 +1,8 @@
 # Pi-hole
 
-Network-wide DNS filtering. Runs in Container Manager on the DS218+.
+Not a service in Container Manager project arr-compose. The original overview lists it as network-wide DNS filtering. TODO: confirm it still runs as its own container, and which clients use it.
+
+Network-wide DNS filtering, when it is running.
 
 ## Role
 
@@ -8,22 +10,15 @@ Clients that use Pi-hole as their resolver get ad and tracker blocking, plus any
 
 ## Reachability
 
-DNS and the admin UI are published on the NAS host ports in `.env` (`PIHOLE_DNS_PORT`, `PIHOLE_WEB_PORT`). That is for the LAN and, if you choose, the tailnet. The template does not put Pi-hole on the Cloudflare Tunnel.
+The arr-compose `.env` has no Pi-hole ports or password. TODO: host ports, if the container still exists. The admin UI belongs on the LAN or the tailnet.
 
 TODO: which clients actually use it (LAN DHCP DNS, Tailscale split DNS, or both), and the admin URL you use from the tailnet.
 
 ## Template
 
-Service `pihole`. Suggested image: `pihole/pihole:<tag>`.
+Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml).
 
-The template sets both `WEBPASSWORD` and `FTLCONF_webserver_api_password` from `PIHOLE_WEBPASSWORD`, because Pi-hole v5 and v6 read different names. TODO: confirm which one this image uses, and drop the other if it causes a warning.
-
-DSM can already listen on port 53. TODO: record how this NAS avoids that clash before publishing `PIHOLE_DNS_PORT=53`.
-
-Volumes in the template:
-
-- config → `/etc/pihole`
-- dnsmasq config → `/etc/dnsmasq.d`
+DSM can already listen on port 53. TODO: record how this NAS avoids that clash if Pi-hole is still bound to 53.
 
 ## Not in this repo
 

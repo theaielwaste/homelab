@@ -1,29 +1,28 @@
 # Radarr
 
-Movie automation. Same pipeline as Sonarr, for films.
+Movie automation in project arr-compose. Same import path as Sonarr.
 
 ## Role
 
-Radarr searches for movies, sends grabs to qBittorrent, and imports them into the library Plex reads. Prowlarr can supply indexers. Bazarr can supply subtitles.
+Radarr sends usenet grabs to SABnzbd and torrent grabs to qBittorrent, then imports them with the same Remote Path Mappings as Sonarr. It mounts all of `/volume1/data` at `/data`, which is what makes the hardlink work. See [../downloads.md](../downloads.md).
 
-TODO: root folder, quality profile, and download category.
+## How it runs
 
-## Reachability
-
-Template host port: `RADARR_PORT`, container port 7878. LAN or Tailscale. TODO: public tunnel hostname, if one exists.
-
-## Template
-
-Service `radarr`. Suggested image: `lscr.io/linuxserver/radarr:<tag>`.
-
-Mounts match Sonarr: `/config`, `MEDIA_PATH` → `/data`, `DOWNLOADS_PATH` → `/downloads`. See [sonarr.md](sonarr.md) for the note on splitting TV and movies.
+| | |
+| --- | --- |
+| Image | `linuxserver/radarr:latest` |
+| Restart | `unless-stopped` |
+| Network | `${NETWORK_MODE}` (`bridge`) |
+| NAS port | 7878 → container 7878 |
+| Config | `/volume1/docker/appdata/radarr` → `/config` |
+| Data | `/volume1/data` → `/data` |
+| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 002 |
 
 ## Not in this repo
 
-The Radarr API key and list (Trakt, IMDb, and similar) credentials.
+The Radarr API key and list credentials.
 
 ## TODO
 
-- [ ] Image tag, host path, host port
 - [ ] Root folder and quality profile
-- [ ] Download client category
+- [ ] Download client categories

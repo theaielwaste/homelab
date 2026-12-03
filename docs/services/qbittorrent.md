@@ -1,34 +1,30 @@
 # qBittorrent
 
-Download client for the media pipeline.
+Torrent download client in arr-compose. It is not behind a VPN container. Privoxy and the other VPN keys from the old `.env` are removed. See the `tun.ko` note in [../networking.md](../networking.md) if a VPN sidecar is added later.
 
 ## Role
 
-Sonarr and Radarr hand grabs to qBittorrent. Finished files are stored under `DOWNLOADS_PATH`, which those apps also mount at `/downloads`, so they can import without a second copy step. TODO: categories, save paths inside the client, and whether anything besides Sonarr and Radarr uses it.
+Sonarr and Radarr send torrent grabs here. The client writes to `/downloads`, which is `/volume1/data/torrents` on the host. The arrs map that remote path `/downloads` to local path `/data/torrents`. See [../downloads.md](../downloads.md).
 
-## Reachability
+The web UI is port **8090** (`QBITTORRENT_WEBUI_PORT` and the `8090:8090/tcp` mapping). The project also publishes **9854/tcp** and **9854/udp** on the NAS. That is the listen port on the host. The home router is not forwarded for it.
 
-The template publishes only the web UI: `QBITTORRENT_PORT` to container port 8080. It does not publish a BitTorrent listen port and it does not ask the router to forward one.
+json-file log limits match the other services. The mkdir comment in the compose file now says `qbittorrent`, which is the directory the volume already mounted. The old comment spelled it `qbittorent`.
 
-TODO: how peer connectivity is handled on this NAS (unforwarded listen port, a VPN, or something else). Record the choice. Do not add a port forward to make the template match a guide.
+## How it runs
 
-The web UI password is not in git. LinuxServer images can require a password on first login. Set that in the client, not in the repo.
-
-## Template
-
-Service `qbittorrent`. Suggested image: `lscr.io/linuxserver/qbittorrent:<tag>`.
-
-`WEBUI_PORT` inside the container is `8080` so it matches the template's port mapping. If Container Manager uses another container port, change both.
-
-Mounts: `/config`, `DOWNLOADS_PATH` → `/downloads`.
+| | |
+| --- | --- |
+| Image | `linuxserver/qbittorrent:latest` |
+| Restart | `unless-stopped` |
+| Network | `${NETWORK_MODE}` (`bridge`) |
+| Config | `/volume1/docker/appdata/qbittorrent` → `/config` |
+| Downloads | `/volume1/data/torrents` → `/downloads` |
+| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `WEBUI_PORT` 8090 |
 
 ## Not in this repo
 
-The web UI password, any VPN credentials, and tracker cookies or passkeys.
+The web UI password.
 
 ## TODO
 
-- [ ] Image tag, host path, host port
 - [ ] Categories Sonarr and Radarr expect
-- [ ] Listen-port / VPN choice
-- [ ] Ratio and queue limits worth mentioning publicly

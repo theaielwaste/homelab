@@ -1,24 +1,24 @@
 # Tautulli
 
-Plex analytics: watch history, recently added, and notification hooks.
+Plex statistics in arr-compose. It does not mount the media share.
 
-## Role
+## How it runs
 
-Tautulli talks to the Plex server. It does not store media. TODO: which notifications are turned on (none are recorded here).
+| | |
+| --- | --- |
+| Image | `linuxserver/tautulli:latest` |
+| Restart | `unless-stopped` |
+| Network | `${NETWORK_MODE}` (`bridge`) |
+| NAS port | 8181 → container 8181 |
+| Config | `/volume1/docker/appdata/tautulli` → `/config` |
+| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 022 |
 
-## Reachability
-
-Template host port: `TAUTULLI_PORT`, container port 8181. LAN or Tailscale. TODO: public tunnel hostname, if one exists. The Plex connection details stay in Tautulli's own config on disk.
-
-## Template
-
-Service `tautulli`. Suggested image: `lscr.io/linuxserver/tautulli:<tag>`. Config mounts at `/config`.
+`UMASK` here is 022. The other linuxserver apps in this project use 002.
 
 ## Not in this repo
 
-The Plex token Tautulli stores, and any webhook URLs.
+The Plex token Tautulli stores, and webhook URLs.
 
 ## TODO
 
-- [ ] Image tag, host path, host port
 - [ ] Notification targets worth mentioning publicly

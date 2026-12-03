@@ -1,27 +1,28 @@
 # Bazarr
 
-Subtitles for the media library.
+Subtitles for the library in arr-compose.
 
 ## Role
 
-Bazarr searches subtitle providers and saves files next to the media Sonarr and Radarr import, so Plex can pick them up. TODO: which providers are enabled, and which languages. Provider credentials stay on the NAS.
+Bazarr writes subtitle files next to the media Plex plays. It mounts only the library tree, not the download folders.
 
-## Reachability
+## How it runs
 
-Template host port: `BAZARR_PORT`, container port 6767. LAN or Tailscale. TODO: public tunnel hostname, if one exists.
-
-## Template
-
-Service `bazarr`. Suggested image: `lscr.io/linuxserver/bazarr:<tag>`.
-
-Mounts: `/config`, and `MEDIA_PATH` → `/data` so it can see the same files as Sonarr, Radarr, and Plex.
+| | |
+| --- | --- |
+| Image | `linuxserver/bazarr:latest` |
+| Restart | `unless-stopped` |
+| Network | `${NETWORK_MODE}` (`bridge`) |
+| NAS port | 6767 → container 6767 |
+| Config | `/volume1/docker/appdata/bazarr` → `/config` |
+| Library | `/volume1/data/media` → `/data/media` |
+| Env | `PUID` 1027, `PGID` 65536, `TZ` America/Chicago, `UMASK` 002, `CONFIG_DIR=/config`, `APP_DIR=/app` |
 
 ## Not in this repo
 
-Provider API keys and the Bazarr API key.
+Subtitle-provider credentials.
 
 ## TODO
 
-- [ ] Image tag, host path, host port
 - [ ] Languages and providers
 - [ ] Confirm it is linked to both Sonarr and Radarr

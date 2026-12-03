@@ -18,12 +18,12 @@ TODO:
 
 - [ ] MagicDNS name of the NAS
 - [ ] Whether the NAS is a subnet router or an exit node (not recorded; do not assume either)
-- [ ] Whether Pi-hole is the tailnet's split DNS resolver, the LAN resolver, or both
+- [ ] Whether Pi-hole (not part of arr-compose) is the tailnet's split DNS resolver, the LAN resolver, or both
 - [ ] Tailscale package build installed on DSM
 
 ## Cloudflare Tunnel
 
-`cloudflared` runs as a container and dials out to Cloudflare. Public DNS names that should hit the homelab are routed in Cloudflare to that tunnel. The connector authenticates with `CLOUDFLARE_TUNNEL_TOKEN` from `.env`. Ingress hostnames live in the Cloudflare dashboard with a token-based tunnel, so they are not committed.
+`cloudflared` is not a service in the arr-compose project. The original overview still lists it as the outbound connector for Cloudflare Tunnel. Public names are routed in Cloudflare. The committed examples of those names are `plex.example.com` and `hp.example.com`. Real hostnames stay in the Cloudflare dashboard and in `.env` on the NAS (`HOMEPAGE_ALLOWED_HOSTS`), not in git. There is no tunnel token in this project's `.env`.
 
 TODO:
 
@@ -37,20 +37,40 @@ The home router does not forward inbound ports for this homelab. That includes:
 
 - SSH (TCP 22, or whatever SSH port DSM is set to)
 - DSM (TCP 5000 and 5001)
-- Container web ports and Pi-hole DNS
-- A BitTorrent listen port
+- Container web ports, including qBittorrent's web UI on NAS port 8090
+- qBittorrent's listen port. The compose file publishes **9854/tcp** and **9854/udp** on the NAS. That is a host port, not a router forward. Peers on the internet still need a forward or UPnP to reach it, and this design does not add one.
 
-qBittorrent can still download without a forwarded listen port. TODO: record whether peer connectivity is left unforwarded, or whether some other choice (a VPN on the download client, a private tracker, and so on) is in place. Do not add a forward just to match a template.
+qBittorrent in arr-compose is not inside a VPN container. The old `.env` had `VPN_ENABLED=false` and a block of Privoxy, port-forward, and `LAN_NETWORK` keys that no service read. Those keys are not in `.env.example`.
 
 TODO:
 
 - [ ] Router make and model, if it is worth publishing
-- [ ] Confirm the port-forward and UPnP settings on that router after the next change
+- [ ] Confirm the router forward list and UPnP stay off, including for NAS port 9854
 - [ ] QuickConnect and Synology DDNS: say whether each is on. They are separate from Cloudflare Tunnel.
 
 ## LAN
 
-The DS218+ has a single 1GbE port. SMB shares are served from DSM. TODO: Wi-Fi gear, VLANs if any, and the LAN addressing plan. None of that is in git, and real addresses should stay out of this repo.
+The DS218+ has a single 1GbE port. SMB shares are served from DSM. The NAS LAN address is written in this repo as `192.168.x.x` (Homepage's allowed hosts, and the Sonarr/Radarr remote-path host). The real address stays on the NAS.
+
+## tun.ko, if a VPN container is added later
+
+arr-compose does not run a VPN container. The previous `.env` kept this DSM note next to the unused VPN keys, and it is the part worth keeping:
+
+If a torrent VPN client's GUI is blank, load the tunnel module:
+
+```bash
+sudo insmod /lib/modules/tun.ko
+```
+
+If that is not enough:
+
+```bash
+sudo insmod /lib/modules/iptable_mangle.ko
+```
+
+To survive reboot: Control Panel → Task Scheduler → Create → Triggered Task → User-defined script. User **root**, event **Boot-up**, enabled. Script: `insmod /lib/modules/tun.ko` and, if you needed it, `insmod /lib/modules/iptable_mangle.ko`.
+
+That task is not created by cloning this repo. Skip it while qBittorrent runs without a VPN sidecar.
 
 ## Where SSH fits
 

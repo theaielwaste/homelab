@@ -1,18 +1,22 @@
 # Services
 
-Each note is the public version of a container that is already running on the DS218+. Config that would let someone else into the service stays on the NAS.
+Notes for the Container Manager project **arr-compose**, plus three services named in the original overview that are not in that project.
 
-| Service | Doc |
-| --- | --- |
-| cloudflared | [cloudflared.md](cloudflared.md) |
-| Pi-hole | [pihole.md](pihole.md) |
-| Prowlarr | [prowlarr.md](prowlarr.md) |
-| Sonarr | [sonarr.md](sonarr.md) |
-| Radarr | [radarr.md](radarr.md) |
-| Bazarr | [bazarr.md](bazarr.md) |
-| qBittorrent | [qbittorrent.md](qbittorrent.md) |
-| Plex | [plex.md](plex.md) |
-| Tautulli | [tautulli.md](tautulli.md) |
-| Dozzle | [dozzle.md](dozzle.md) |
+| Service | In arr-compose | Doc |
+| --- | --- | --- |
+| Prowlarr | yes | [prowlarr.md](prowlarr.md) |
+| Sonarr | yes | [sonarr.md](sonarr.md) |
+| Radarr | yes | [radarr.md](radarr.md) |
+| Bazarr | yes | [bazarr.md](bazarr.md) |
+| SABnzbd | yes | [sabnzbd.md](sabnzbd.md) |
+| qBittorrent | yes | [qbittorrent.md](qbittorrent.md) |
+| Unpackerr | yes | [unpackerr.md](unpackerr.md) |
+| Seerr | yes | [seerr.md](seerr.md) |
+| Plex | yes | [plex.md](plex.md) |
+| Tautulli | yes | [tautulli.md](tautulli.md) |
+| Homepage | yes | [homepage.md](homepage.md) |
+| cloudflared | no | [cloudflared.md](cloudflared.md) |
+| Pi-hole | no | [pihole.md](pihole.md) |
+| Dozzle | no | [dozzle.md](dozzle.md) |
 
-The Compose service names match the headings in [`compose/docker-compose.yml`](../../compose/docker-compose.yml).
+Imports and hardlinks: [../downloads.md](../downloads.md).
