@@ -10,7 +10,7 @@ B.S. Computer Science, University of Iowa. Open to hybrid technical support and 
 
 ## Architecture
 
-The media stack is one Container Manager project, **arr-compose**. Remote admin stays on the tailnet. Cloudflare Tunnel is how selected HTTP names are published, and the router still forwards no ports. The tunnel connector, Pi-hole, and Dozzle are not services in arr-compose.
+The media stack is one Container Manager project, **arr-compose**. Remote admin stays on the tailnet. Cloudflare Tunnel is how selected HTTP names are published, and the router still forwards no ports. The tunnel connector and Pi-hole are not services in arr-compose. Customers From Hell clip hosting is a separate Compose project.
 
 ```mermaid
 flowchart TB
@@ -27,7 +27,8 @@ flowchart TB
     plex["Plex · host network"]
     arrs["Sonarr · Radarr · Bazarr · Prowlarr · Seerr"]
     grabs["SABnzbd · qBittorrent · Unpackerr"]
-    dash["Tautulli · Homepage · dockerproxy"]
+    dash["Tautulli · Homepage · dockerproxy · Dozzle"]
+    books["Audiobookshelf"]
     updates["Watchtower · 04:00"]
   end
 
@@ -38,6 +39,7 @@ flowchart TB
   dsm --> arrs
   dsm --> grabs
   dsm --> dash
+  dsm --> books
   dsm --> updates
   grabs --> arrs
   arrs --> plex
@@ -50,7 +52,7 @@ How a file moves:
 3. **Unpackerr** extracts archives on `/volume1/data`.
 4. Sonarr and Radarr import from those same `/data` paths and hardlink. Remote path mappings are not used. Details: [docs/downloads.md](docs/downloads.md).
 5. **Bazarr** writes subtitles next to the media. **Plex** (`linuxserver/plex`, host network) plays `/volume1/data/media`.
-6. **Seerr** takes requests. **Tautulli** records Plex. **Homepage** reads container stats through **dockerproxy**. **Watchtower** updates opted-in containers at 4 AM.
+6. **Seerr** takes requests. **Tautulli** records Plex. **Homepage** reads container stats through **dockerproxy**. **Dozzle** tails container logs. **Watchtower** updates opted-in containers at 4 AM.
 
 This project does not run Huntarr, Overseerr, Readarr, or NZBGet. Indexer names and quality profiles are not in git.
 
@@ -81,16 +83,20 @@ Container Manager project **arr-compose**. Config root `/volume1/docker/appdata`
 | [Seerr](docs/services/seerr.md) | Requests (`ghcr.io/hotio/seerr`) | 5055 |
 | [Plex](docs/services/plex.md) | Media server, host network | 32400 on the host |
 | [Tautulli](docs/services/tautulli.md) | Plex statistics | 8181 |
+| [Audiobookshelf](docs/services/audiobookshelf.md) | Audiobooks and podcasts | 13378 |
 | [dockerproxy](docs/services/dockerproxy.md) | Read-only Docker API for Homepage | No host port. Homepage uses `dockerproxy:2375` |
 | [Homepage](docs/services/homepage.md) | Dashboard | 3000. Allowed host `192.168.4.4:3000` |
+| [Dozzle](docs/services/dozzle.md) | Live container logs | 8892 → container 8080 |
 | [Watchtower](docs/services/watchtower.md) | Image updates for opted-in containers | 04:00 America/Chicago. No host port |
 
-Pi-hole, cloudflared, and Dozzle were named in the original overview and are not part of this project. Notes: [Pi-hole](docs/services/pihole.md), [cloudflared](docs/services/cloudflared.md), [Dozzle](docs/services/dozzle.md).
+Pi-hole and cloudflared are not part of this project. Notes: [Pi-hole](docs/services/pihole.md), [cloudflared](docs/services/cloudflared.md).
+
+Customers From Hell clip files are a separate Compose project: [custfromhell-clips](docs/services/custfromhell-clips.md). Nginx listens on 8099, WebDAV on 8098, published at clips.theaielwaste.io and clips-up.theaielwaste.io through the tunnel.
 
 ## Networking and remote access
 
 - **Tailscale** connects the NAS and my devices (macOS, Windows, Linux, iOS). MagicDNS provides names. Device ACLs limit who can talk to whom. The ACL text is not in this repo.
-- **Cloudflare Tunnel** publishes selected HTTP names without an inbound hole. The connector is not a service in arr-compose. Hostnames stay in Cloudflare, not in this repo.
+- **Cloudflare Tunnel** publishes selected HTTP names without an inbound hole. The connector is not a service in arr-compose. Hostnames stay in Cloudflare, not in this repo, except for the clip hostnames recorded in [docs/services/custfromhell-clips.md](docs/services/custfromhell-clips.md).
 - **The router forwards no ports.** SSH, DSM, and container UIs are not exposed on the public internet by the router. SSH is key-only and limited by the DSM firewall. Write-up: [docs/ssh-hardening-dsm7.md](docs/ssh-hardening-dsm7.md).
 
 Details, including what is still unknown: [docs/networking.md](docs/networking.md).

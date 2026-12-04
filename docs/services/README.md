@@ -1,6 +1,6 @@
 # Services
 
-Notes for the Container Manager project **arr-compose**, plus three services named in the original overview that are not in that project.
+Notes for the Container Manager project **arr-compose**, plus services that run outside that project.
 
 | Service | In arr-compose | Doc |
 | --- | --- | --- |
@@ -14,11 +14,13 @@ Notes for the Container Manager project **arr-compose**, plus three services nam
 | Seerr | yes | [seerr.md](seerr.md) |
 | Plex | yes | [plex.md](plex.md) |
 | Tautulli | yes | [tautulli.md](tautulli.md) |
+| Audiobookshelf | yes | [audiobookshelf.md](audiobookshelf.md) |
 | dockerproxy | yes | [dockerproxy.md](dockerproxy.md) |
 | Homepage | yes | [homepage.md](homepage.md) |
+| Dozzle | yes | [dozzle.md](dozzle.md) |
 | Watchtower | yes | [watchtower.md](watchtower.md) |
 | cloudflared | no | [cloudflared.md](cloudflared.md) |
 | Pi-hole | no | [pihole.md](pihole.md) |
-| Dozzle | no | [dozzle.md](dozzle.md) |
+| custfromhell-clips | no | [custfromhell-clips.md](custfromhell-clips.md) |
 
 Imports and hardlinks: [../downloads.md](../downloads.md).

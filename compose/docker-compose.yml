@@ -295,6 +295,57 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=true
 
+  # Audiobookshelf
+  # mkdir -p /volume1/docker/appdata/audiobookshelf/config
+  # mkdir -p /volume1/docker/appdata/audiobookshelf/metadata
+  audiobookshelf:
+    container_name: audiobookshelf
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    ports:
+      - 13378:13378
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    volumes:
+      - ${DOCKERCONFDIR}/audiobookshelf/config:/config
+      - ${DOCKERCONFDIR}/audiobookshelf/metadata:/metadata
+      - ${DOCKERSTORAGEDIR}/media/audiobooks:/audiobooks
+      - ${DOCKERSTORAGEDIR}/media/podcasts:/podcasts
+    user: ${PUID}:${PGID}
+    environment:
+      - TZ=${TZ}
+      - PORT=13378
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+  # Dozzle
+  # mkdir -p /volume1/docker/appdata/dozzle/data
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: dozzle
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    ports:
+      - 8892:8080
+    environment:
+      DOZZLE_LEVEL: info
+      DOZZLE_AUTH_PROVIDER: none
+      DOZZLE_ENABLE_ACTIONS: "false"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${DOCKERCONFDIR}/dozzle/data:/data
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
   watchtower:
     image: nickfedor/watchtower:latest
     container_name: watchtower
