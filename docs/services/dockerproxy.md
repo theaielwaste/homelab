@@ -1,6 +1,6 @@
 # dockerproxy
 
-Read-only Docker socket proxy for Homepage. Image `lscr.io/linuxserver/socket-proxy:latest`.
+Read-only Docker socket proxy for Homepage. Image `lscr.io/linuxserver/socket-proxy:latest` (3.4.9-r0-ls109 was running on 4 December 2026).
 
 | Setting | Value |
 | --- | --- |
@@ -21,6 +21,8 @@ my-docker:
 
 That file lives in `/volume1/docker/appdata/homepage` on the NAS. It is not committed here.
 
-dockerproxy and Homepage do not set `network_mode`. They join the Compose project network, so the name `dockerproxy` resolves. The arr apps are on the default bridge instead, and they reach each other at `192.168.4.4` plus a published port. They do not use this name. See [../downloads.md](../downloads.md).
+The copy of the compose file in this repo does not set `network_mode` on dockerproxy or Homepage. They join the Compose project network, so the name `dockerproxy` resolves. The arr apps are on the default bridge instead, and they reach each other at `192.168.4.4` plus a published port. They do not use this name. See [../downloads.md](../downloads.md).
+
+On 4 December 2026 the live NAS compose set `network_mode: ${NETWORK_MODE}` (`bridge`) on dockerproxy, Homepage, and Watchtower. dockerproxy still published no host port. That is a difference to fix on the NAS, or Homepage's Docker widgets will not resolve `dockerproxy`. [../../compose/README.md](../../compose/README.md).
 
 The container is opted in to Watchtower. json-file log limits match the other services.

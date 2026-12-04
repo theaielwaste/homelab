@@ -32,6 +32,6 @@ Synology lists DSM 7.4 as the last upgradable DSM version for the DS218+ ([Synol
 - [ ] DSM version and update channel (for example 7.2.x versus 7.4.x)
 - [ ] Installed RAM (stock 2 GB or expanded, and the module if expanded)
 - [ ] Disk models, capacities, and which bay is which
-- [ ] Backup destination share, if it is separate from `/volume1/data`
+- [x] Second copy: a dated pull to the Windows desktop's `D:\NAS-Backup` drive, not a share on this NAS. [backups.md](backups.md).
 - [ ] UPS, if any
 - [ ] Whether Plex is set to use the hardware transcoding engine

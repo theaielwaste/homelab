@@ -26,7 +26,7 @@ These have no enable label. Watchtower leaves them alone.
 | Plex | Host network, and it is what is playing. `PLEX_VERSION=docker` keeps the linuxserver image from updating Plex from inside the container. Leaving the Watchtower label off keeps the 4 AM job from doing it either. |
 | Watchtower | No enable label, and label-enable is on, so it does not update itself. The schedule stays on the image you installed. |
 
-custfromhell-clips and custfromhell-upload are a separate Compose project and have no Watchtower enable label.
+These separate Compose projects also have no enable label, so Watchtower leaves them alone: custfromhell-clips, custfromhell-upload, cloudflared, Pi-hole, OpenMausBot, and OpenCode.
 
 ## Not in this repo
 

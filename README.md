@@ -10,7 +10,7 @@ B.S. Computer Science, University of Iowa. Open to hybrid technical support and 
 
 ## Architecture
 
-The media stack is one Container Manager project, **arr-compose**. Remote admin stays on the tailnet. Cloudflare Tunnel is how selected HTTP names are published, and the router still forwards no ports. The tunnel connector and Pi-hole are not services in arr-compose. Customers From Hell clip hosting is a separate Compose project.
+The media stack is one Container Manager project, **arr-compose**. Remote admin stays on the tailnet. Cloudflare Tunnel is how selected HTTP names are published, and the router still forwards no ports. The tunnel connector and Pi-hole are not services in arr-compose; both run as their own Compose projects. Customers From Hell clip hosting, OpenMausBot, and OpenCode are also separate Compose projects.
 
 ```mermaid
 flowchart TB
@@ -89,9 +89,13 @@ Container Manager project **arr-compose**. Config root `/volume1/docker/appdata`
 | [Dozzle](docs/services/dozzle.md) | Live container logs | 8892 → container 8080 |
 | [Watchtower](docs/services/watchtower.md) | Image updates for opted-in containers | 04:00 America/Chicago. No host port |
 
-Pi-hole and cloudflared are not part of this project. Notes: [Pi-hole](docs/services/pihole.md), [cloudflared](docs/services/cloudflared.md).
+Services that are not part of arr-compose:
 
-Customers From Hell clip files are a separate Compose project: [custfromhell-clips](docs/services/custfromhell-clips.md). Nginx listens on 8099, WebDAV on 8098, published at clips.theaielwaste.io and clips-up.theaielwaste.io through the tunnel.
+- [Pi-hole](docs/services/pihole.md) — DNS on host port 53, admin UI on 8053
+- [cloudflared](docs/services/cloudflared.md) — outbound Cloudflare Tunnel connector
+- [custfromhell-clips](docs/services/custfromhell-clips.md) — nginx on 8099 and WebDAV on 8098, published at clips.theaielwaste.io and clips-up.theaielwaste.io
+- [OpenMausBot](docs/services/mausbot.md) — LAN app on 8799
+- [OpenCode](docs/services/opencode.md) — LAN app on 4096
 
 ## Networking and remote access
 
@@ -103,7 +107,7 @@ Details, including what is still unknown: [docs/networking.md](docs/networking.m
 
 ## Backups
 
-The DS218+ runs backups, and the volume is SHR on Btrfs. SHR tolerates a single disk failure. It is not a backup. The job name, schedule, offsite copy, and last restore test are not recorded in git yet. [docs/backups.md](docs/backups.md).
+The volume is SHR on Btrfs. SHR tolerates a single disk failure. It is not a backup. A second copy is a daily pull from the NAS onto the Windows desktop's D: drive (`D:\NAS-Backup`), scheduled at 03:00 America/Chicago through WSL. The first scheduled run, on 4 December 2026, failed while seeding that day's snapshot. Details and the open fixes: [docs/backups.md](docs/backups.md).
 
 ## Repository layout
 

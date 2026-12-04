@@ -4,7 +4,7 @@ SSH on the DS218+ is for administration from one desktop. The path is Tailscale 
 
 DSM updates can replace `/etc/ssh/sshd_config` and turn password login back on. The last section is the check to run after every update. Cloning this repo does not change the NAS. Nothing here runs until you run it on the DS218+.
 
-TODO: MagicDNS name of the NAS, the DSM user you SSH as, and the SSH port if it is not 22. Keep the desktop's real IP out of this public repo.
+The DSM user is **aielwaste**. SSH listens on port **22**. TODO: MagicDNS name of the NAS. Keep the desktop's real IP out of this public repo.
 
 ## Access model
 
@@ -164,6 +164,23 @@ After every DSM update:
 
 A boot-time task in **Control Panel → Task Scheduler** (Triggered Task → User-defined script → Boot-up, run as root) can call the script so a rewritten config does not sit there until the next manual login. That task is not created by cloning this repo. Add it only after `--check` and a second-session key login have both succeeded. A boot task that restarts `sshd` on a bad config is another way to lock yourself out.
 
+## Current state (4 December 2026)
+
+From `sshd -T` and `/etc/ssh/sshd_config` on the NAS:
+
+| Directive | Effective value |
+| --- | --- |
+| Port | 22 (`Port` is commented in the file, so the default applies) |
+| `PubkeyAuthentication` | `yes` |
+| `PasswordAuthentication` | `no` |
+| `ChallengeResponseAuthentication` | `no` |
+| `KbdInteractiveAuthentication` | `no` (no line in the file; this is the default `sshd -T` reports) |
+| `PermitRootLogin` | `without-password` |
+
+`PermitRootLogin no` is present in `sshd_config` only as a commented line, so OpenSSH falls back to `without-password` (root may log in with a key, not a password). The re-apply script in this repo would set that directive to `no`. The firewall rule was not re-checked here, because it contains the desktop address.
+
+Key-only login as `aielwaste` from the desktop, through WSL, works.
+
 ## Verification checklist
 
 - [ ] Router has no forward to the NAS, and UPnP is off
@@ -176,7 +193,8 @@ A boot-time task in **Control Panel → Task Scheduler** (Triggered Task → Use
 
 ## TODO
 
-- [ ] MagicDNS name, DSM user, and SSH port
+- [ ] MagicDNS name of the NAS
 - [ ] Desktop address used in the allow rule (keep it out of git)
+- [ ] Set `PermitRootLogin no` (or decide that `without-password` is intended) and confirm it survives the next DSM update
 - [ ] Whether a boot-time Task Scheduler job should call the re-apply script
 - [ ] Exact log file this DSM build uses for `sshd`

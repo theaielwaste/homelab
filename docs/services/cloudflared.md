@@ -1,12 +1,26 @@
 # cloudflared
 
-Not a service in Container Manager project arr-compose. The original overview lists it as the outbound Cloudflare Tunnel connector, and [../networking.md](../networking.md) still describes that path. There is no `cloudflared` service and no tunnel token in this project's compose file or `.env.example`. The `cloudflared` container still runs on the NAS outside arr-compose (`cloudflare/cloudflared:latest` was running on 3 December 2026).
+Not a service in Container Manager project arr-compose. It runs as its own Compose project at `/volume1/docker/cloudflared` (`compose.yaml`). Image `cloudflare/cloudflared:latest`. The container was running on 4 December 2026.
 
 Outbound connector for Cloudflare Tunnel. The home router does not forward a port for it.
 
 ## Role
 
-`cloudflared` dials Cloudflare. Cloudflare DNS routes a public name to the tunnel. A token-based connector keeps ingress rules in the Cloudflare dashboard. That token is not in arr-compose's `.env`.
+`cloudflared` dials Cloudflare. Cloudflare DNS routes a public name to the tunnel. A token-based connector keeps ingress rules in the Cloudflare dashboard. That token is not in arr-compose's `.env`, and it is not in this repo.
+
+## How it runs
+
+| | |
+| --- | --- |
+| Image | `cloudflare/cloudflared:latest` |
+| Restart | `always` |
+| Network | `bridge` |
+| User | `65532:65532` (the image's non-root user) |
+| Ports | none published |
+| Config bind | `/volume1/docker/cloudflared/config.json` → `/etc/cloudflared/config.json` |
+| Env | `TZ` America/Chicago, `NO_AUTOUPDATE=true`. The compose file also sets `PUID` 1030 and `PGID` 65356; this image does not use those as a process user. |
+
+json-file log caps are `max-file: 10`, `max-size: 200k`. It is not opted in to Watchtower.
 
 ## Reachability
 
@@ -17,13 +31,9 @@ A tunnel connector only needs outbound HTTPS. Hostnames stay in the Cloudflare d
 
 See [custfromhell-clips.md](custfromhell-clips.md). Other public names, if any, are not listed yet.
 
-## Template
-
-Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml). Image `cloudflare/cloudflared:latest`.
-
 ## Not in this repo
 
-The tunnel token, the Cloudflare account, Access policies, and the DNS zone file.
+The tunnel token (it is passed on the container command on the NAS), the Cloudflare account, Access policies, and the DNS zone file. Do not commit `compose.yaml` from the NAS as-is, `cert.pem`, or `config.json`.
 
 ## TODO
 
