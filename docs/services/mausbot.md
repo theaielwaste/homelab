@@ -23,7 +23,7 @@ It is not opted in to Watchtower. [watchtower.md](watchtower.md).
 
 ## Reachability
 
-LAN and tailnet on port 8799. No Cloudflare Tunnel hostname is recorded for it.
+On the LAN at port 8799. No Cloudflare Tunnel hostname is recorded for it. TODO: whether anything off the LAN should reach it.
 
 ## Not in this repo
 

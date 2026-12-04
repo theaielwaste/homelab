@@ -12,13 +12,13 @@ Live container logs in a browser. It is a service in arr-compose. Image `amir20/
 | Socket | `/var/run/docker.sock` → `/var/run/docker.sock:ro` |
 | Env | `DOZZLE_LEVEL=info`, `DOZZLE_AUTH_PROVIDER=none`, `DOZZLE_ENABLE_ACTIONS=false` |
 
-The UI is on the LAN or the tailnet at `http://192.168.4.4:8892`. It is not published through Cloudflare Tunnel. json-file log limits match the rest of the project. Dozzle is opted in to Watchtower. [watchtower.md](watchtower.md).
+The UI is on the LAN at `http://192.168.4.4:8892`. It is not published through Cloudflare Tunnel. json-file log limits match the rest of the project. Dozzle is opted in to Watchtower. [watchtower.md](watchtower.md). TODO: how it is reached off the LAN, if it still is.
 
 `DOZZLE_TAILSIZE` is not set. Dozzle v11 no longer uses it.
 
 ## Auth and actions
 
-Auth is off on purpose. The UI stays on the LAN and the tailnet, so a Dozzle login is not required. Do not put port 8892 on a public hostname while auth is none.
+Auth is off on purpose. The UI stays on the LAN, so a Dozzle login is not required. Do not put port 8892 on a public hostname while auth is none.
 
 Forward-proxy auth was tried first and failed. Dozzle v11 then logged "Unable to find remote user" and the UI showed "unauthorized user" in the corner of a black screen, because it expected `Remote-User` / `Remote-Email` headers that nothing in front of it was sending. Setting `DOZZLE_AUTH_PROVIDER` to `none` fixed that.
 

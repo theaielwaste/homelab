@@ -1,0 +1,234 @@
+# Homelab on the DS218+. Dark only: background #100e0c, panels #161311, accent #e0a15a.
+#
+# Add a service: one line in the right group. Do not restyle it.
+#   name: Label { class: svc; icon: ./icons/name.svg }
+# grid-rows is declared before grid-columns, so a new line fills left to right.
+# When that fills a row, increase the group's grid-rows by one.
+#
+# Icons are vendored from homarr-labs/dashboard-icons.
+# docker.svg is svg/docker-moby.svg (color mark). svg/docker.svg is a black silhouette.
+# synology.svg is svg/synology-dsm.svg. pihole.svg is svg/pi-hole.svg.
+# Unpackerr and Homepage publish PNG only. OpenMausBot and custfromhell-clips have no icon there.
+
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 200
+    dark-theme: 200
+    pad: 20
+    center: true
+    sketch: false
+    data: {
+      elk-padding: "[top=28,left=18,bottom=18,right=18]"
+      elk-nodeNodeBetweenLayers: 36
+      elk-nodeNode: 12
+      elk-edgeNodeBetweenLayers: 16
+      elk-edgeNode: 14
+      elk-edgeEdgeBetweenLayers: 12
+      elk-feedbackEdges: false
+      elk-mergeEdges: true
+    }
+  }
+}
+
+style: {
+  fill: "#100e0c"
+  stroke: "#100e0c"
+  font-color: "#f4efe8"
+}
+
+classes: {
+  panel: {
+    style: {
+      fill: "#161311"
+      stroke: "#e0a15a"
+      stroke-width: 2
+      font-color: "#f6f1ea"
+      font-size: 20
+      bold: true
+      border-radius: 16
+    }
+  }
+  group: {
+    style: {
+      fill: "#1a1613"
+      stroke: "#3d342c"
+      stroke-width: 1
+      font-color: "#eadccb"
+      font-size: 15
+      bold: true
+      border-radius: 12
+    }
+  }
+  svc: {
+    shape: rectangle
+    width: 168
+    height: 78
+    style: {
+      fill: "#221c18"
+      stroke: "#e0a15a"
+      stroke-width: 1
+      font-color: "#f7f3ee"
+      font-size: 15
+      border-radius: 10
+    }
+  }
+  step: {
+    shape: rectangle
+    width: 156
+    height: 58
+    style: {
+      fill: "#221c18"
+      stroke: "#c9843f"
+      stroke-width: 1
+      font-color: "#f7f3ee"
+      font-size: 13
+      border-radius: 8
+    }
+  }
+  ext: {
+    shape: rectangle
+    style: {
+      fill: "#161311"
+      stroke: "#e0a15a"
+      stroke-width: 2
+      font-color: "#f7f3ee"
+      font-size: 16
+      bold: true
+      border-radius: 12
+    }
+  }
+  note: {
+    shape: rectangle
+    style: {
+      fill: "#161311"
+      stroke: "#6b5344"
+      stroke-width: 1
+      stroke-dash: 4
+      font-color: "#d9cbbd"
+      font-size: 14
+      border-radius: 12
+    }
+  }
+  tunnel: {
+    style: {
+      stroke: "#e0a15a"
+      stroke-width: 2
+      font-color: "#f3e6d4"
+      font-size: 13
+    }
+  }
+  file: {
+    style: {
+      stroke: "#e0a15a"
+      stroke-width: 2
+      font-color: "#f3e6d4"
+      font-size: 12
+    }
+  }
+  remote: {
+    style: {
+      stroke: "#e0a15a"
+      stroke-width: 2
+      stroke-dash: 5
+      font-color: "#f6e7d4"
+      font-size: 13
+    }
+  }
+}
+
+internet: Internet { class: ext }
+cf: Cloudflare { class: ext; icon: ./icons/cloudflare.svg }
+router: "Home router\nforwards no ports" { class: note; near: top-right }
+plex_clients: "Plex apps\nTV · phone" { class: ext }
+
+nas: DS218+ {
+  class: panel
+  icon: ./icons/synology.svg
+  grid-rows: 2
+  grid-columns: 1
+  grid-gap: 14
+
+  other: "Other stacks" {
+    class: group
+    grid-rows: 2
+    grid-columns: 3
+    grid-gap: 10
+    cloudflared: "cloudflared\nown stack" { class: svc; icon: ./icons/cloudflared.svg }
+    clips: "custfromhell-clips\nclips · clips-up" { class: svc }
+    pihole: "Pi-hole" { class: svc; icon: ./icons/pihole.svg }
+    mausbot: OpenMausBot { class: svc }
+    opencode: OpenCode { class: svc }
+  }
+
+  arr: arr-compose {
+    class: group
+    icon: ./icons/docker.svg
+    grid-rows: 4
+    grid-columns: 1
+    grid-gap: 12
+
+    media: Media {
+      class: group
+      grid-rows: 2
+      grid-columns: 3
+      grid-gap: 10
+      plex: Plex { class: svc; icon: ./icons/plex.svg }
+      sonarr: Sonarr { class: svc; icon: ./icons/sonarr.svg }
+      radarr: Radarr { class: svc; icon: ./icons/radarr.svg }
+      bazarr: Bazarr { class: svc; icon: ./icons/bazarr.svg }
+      prowlarr: Prowlarr { class: svc; icon: ./icons/prowlarr.svg }
+      seerr: Seerr { class: svc; icon: ./icons/seerr.svg }
+    }
+
+    downloads: Downloads {
+      class: group
+      grid-rows: 1
+      grid-columns: 3
+      grid-gap: 10
+      sabnzbd: SABnzbd { class: svc; icon: ./icons/sabnzbd.svg }
+      qbittorrent: qBittorrent { class: svc; icon: ./icons/qbittorrent.svg }
+      unpackerr: Unpackerr { class: svc; icon: ./icons/unpackerr.png }
+    }
+
+    ops: Ops {
+      class: group
+      grid-rows: 2
+      grid-columns: 3
+      grid-gap: 10
+      tautulli: Tautulli { class: svc; icon: ./icons/tautulli.svg }
+      homepage: Homepage { class: svc; icon: ./icons/homepage.png }
+      dockerproxy: dockerproxy { class: svc; icon: ./icons/docker.svg }
+      dozzle: Dozzle { class: svc; icon: ./icons/dozzle.svg }
+      watchtower: "Watchtower\n04:00" { class: svc; icon: ./icons/watchtower.svg }
+      audiobookshelf: Audiobookshelf { class: svc; icon: ./icons/audiobookshelf.svg }
+    }
+
+    # Row 2 continues right to left so the arrow from SABnzbd/qBittorrent drops
+    # straight down to Unpackerr instead of crossing the row.
+    flow: "File flow" {
+      class: group
+      grid-rows: 2
+      grid-columns: 3
+      grid-gap: 10
+      prowlarr: Prowlarr { class: step }
+      arrs: "Sonarr / Radarr" { class: step }
+      grabs: "SABnzbd / qBittorrent" { class: step }
+      plex: Plex { class: step }
+      hardlink: "import / hardlink" { class: step }
+      unpackerr: Unpackerr { class: step }
+    }
+  }
+}
+
+# Selected HTTP. The router forwards no ports. Plex is not on this path.
+internet -> cf: HTTPS { class: tunnel }
+cf -> nas: "Cloudflare Tunnel\noutbound only" { class: tunnel }
+
+# TV and phone apps use Plex's own remote access, into the NAS, not through Cloudflare.
+plex_clients -> nas: "Plex remote access\nnot the tunnel" { class: remote }
+
+# Prowlarr -> Sonarr/Radarr -> SABnzbd/qBittorrent -> Unpackerr -> import/hardlink -> Plex.
+nas.arr.flow.prowlarr -> nas.arr.flow.arrs -> nas.arr.flow.grabs -> nas.arr.flow.unpackerr -> nas.arr.flow.hardlink -> nas.arr.flow.plex { class: file }

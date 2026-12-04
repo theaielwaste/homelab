@@ -18,7 +18,7 @@ json-file log limits match the rest of the project. Audiobookshelf is opted in t
 
 ## Reachability
 
-LAN and tailnet: port 13378 on `192.168.4.4`. No public hostname for it is recorded in this repo.
+On the LAN: port 13378 on `192.168.4.4`. No public hostname for it is recorded in this repo. TODO: access from outside the LAN.
 
 ## Not in this repo
 

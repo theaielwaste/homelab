@@ -4,7 +4,7 @@ Container Manager project **arr-compose** is this stack. [`compose/docker-compos
 
 ## Before you start
 
-- You can reach DSM over the LAN or Tailscale. Do not port-forward the router to get there.
+- You can reach DSM on the LAN. TODO: remote admin path. Do not port-forward the router to get there.
 - Container Manager is already hosting `arr-compose`. TODO: the Container Manager version, and whether the CLI on this DSM is `docker compose` or `docker-compose`.
 - Files are owned by uid **1027** and gid **65536** (`PUID` / `PGID` in `.env`).
 - Config directories live under `/volume1/docker/appdata/<service>`. The data share is `/volume1/data`. Create a missing config directory before the first start of a new service so Docker does not create it as root.
@@ -68,7 +68,7 @@ Keep the previous compose file from Container Manager until the edited project h
 ## What deploying this file does not do
 
 - It does not open router ports.
-- It does not join Tailscale. The NAS joins the tailnet from the DSM Tailscale package.
+- It does not install Tailscale. This NAS used to join a tailnet from the DSM Tailscale package. It does not now.
 - It does not install the SSH hardening settings. That is [ssh-hardening-dsm7.md](ssh-hardening-dsm7.md).
 - It does not schedule backups. That is [backups.md](backups.md).
 - It does not load `tun.ko`. That boot task is documented in [networking.md](networking.md) for a VPN container this project does not run.

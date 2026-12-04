@@ -1,31 +1,6 @@
 # Networking and remote access
 
-Two paths reach services on the DS218+. Neither one depends on a port forward on the home router.
-
-## Tailscale
-
-The NAS, a Mac, a Windows PC, a Linux machine, and an iOS device are on one tailnet. That list is the one recorded in this repo. TODO: hostnames for each node.
-
-What is in use:
-
-- **MagicDNS**, so nodes have names.
-- **Device ACLs.** The policy is enabled. The policy text is not in git. TODO: describe the intent in a sentence or two (which devices may reach the NAS). Leave auth keys and raw device lists out of the public repo if you would rather keep them private.
-- **Remote management** of DSM and the Docker stack over the tailnet.
-
-Tailscale auth keys are not stored here. A reinstall should use a one-time key that stays on the machine doing the join.
-
-TODO:
-
-- [ ] MagicDNS name of the NAS
-- [ ] Whether the NAS is a subnet router or an exit node (not recorded; do not assume either)
-- [ ] Whether Pi-hole is the tailnet's split DNS resolver, the LAN DHCP resolver, or only used by some containers
-- [ ] Tailscale package build installed on DSM
-
-## Pi-hole
-
-Pi-hole is a separate Compose project, not part of arr-compose. It binds host port **53** (tcp and udp) and serves the admin UI on **8053**. Upstream resolvers are Cloudflare DNS (`1.1.1.1` and `1.0.0.1`). Listening mode is `ALL`. On 4 December 2026, port 53 on the NAS was held by the Pi-hole container, not by DSM. Details: [services/pihole.md](services/pihole.md).
-
-Which clients actually use it is only partly known. The OpenMausBot container lists `192.168.4.4` as one of its DNS servers. LAN DHCP and Tailscale split DNS are still a TODO.
+Cloudflare Tunnel publishes the HTTP names that are public. The home router does not forward ports. LAN clients use the NAS address directly. Remote administration of DSM and SSH is a TODO. Tailscale used to be that path. This NAS does not run it now.
 
 ## Cloudflare Tunnel
 
@@ -43,6 +18,26 @@ TODO:
 - [ ] Tunnel name
 - [ ] Any other public hostnames and which container each one targets
 - [ ] Whether the personal site theaielwaste.io is served by this tunnel or hosted elsewhere (the site links to this repo; that does not by itself say the NAS serves the site)
+
+## Plex
+
+Plex is not behind the Cloudflare Tunnel. It was removed because Cloudflare's terms restrict video streaming through their proxy. Remote viewers use Plex's apps. Those apps use Plex's own remote access. That path is not the tunnel. The router forwards no ports for it.
+
+Details: [services/plex.md](services/plex.md).
+
+## Pi-hole
+
+Pi-hole is a separate Compose project, not part of arr-compose. It binds host port **53** (tcp and udp) and serves the admin UI on **8053**. Upstream resolvers are Cloudflare DNS (`1.1.1.1` and `1.0.0.1`). Listening mode is `ALL`. On 4 December 2026, port 53 on the NAS was held by the Pi-hole container, not by DSM. Details: [services/pihole.md](services/pihole.md).
+
+Which clients actually use it is only partly known. The OpenMausBot container lists `192.168.4.4` as one of its DNS servers. Which LAN DHCP clients point at Pi-hole is still a TODO.
+
+## Tailscale (no longer used)
+
+This NAS used to be on a tailnet, with MagicDNS names, device ACLs, and remote management of DSM and the Docker stack. That is not the current setup. Auth keys were never stored in this repo. Tailscale is still an option if you want a private path to a machine like this one. This document does not describe a replacement.
+
+TODO:
+
+- [ ] How DSM and SSH are reached from outside the LAN
 
 ## No open ports
 

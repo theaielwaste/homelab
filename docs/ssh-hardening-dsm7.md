@@ -1,10 +1,10 @@
 # Hardening SSH on DSM 7
 
-SSH on the DS218+ is for administration from one desktop. The path is Tailscale or the LAN, then a key, then a DSM firewall rule that allows that desktop's address. The home router does not forward SSH.
+SSH on the DS218+ is for administration from one desktop on the LAN, then a key, then a DSM firewall rule that allows that desktop's address. The home router does not forward SSH. TODO: a path from outside the LAN. Tailscale used to be that path. This NAS does not run it now. It is still an option if you want one.
 
 DSM updates can replace `/etc/ssh/sshd_config` and turn password login back on. The last section is the check to run after every update. Cloning this repo does not change the NAS. Nothing here runs until you run it on the DS218+.
 
-The DSM user is **aielwaste**. SSH listens on port **22**. TODO: MagicDNS name of the NAS. Keep the desktop's real IP out of this public repo.
+The DSM user is **aielwaste**. SSH listens on port **22**. Keep the desktop's real IP out of this public repo.
 
 ## Access model
 
@@ -15,9 +15,9 @@ The DSM user is **aielwaste**. SSH listens on port **22**. TODO: MagicDNS name o
 | SSH | Allow from the one desktop IP, then deny SSH from all |
 | Everything except SSH | Allowed by the default policy |
 | How that desktop logs in | SSH key only |
-| Remote path | Tailscale (MagicDNS) or the same LAN as the NAS |
+| Remote path | LAN from one desktop. TODO: path from outside the LAN |
 
-The allow rule matches the source address DSM sees. A rule for the desktop's LAN address does not match that desktop's Tailscale address (`100.x`). If you SSH both ways, the allow list needs both of that desktop's addresses, and nothing else. Do not allow the whole `100.64.0.0/10` range. The desktop address stays out of this repo.
+The allow rule matches the source address DSM sees. This NAS used Tailscale. It does not now. If you use Tailscale, a rule for the desktop's LAN address does not match that desktop's Tailscale address (`100.x`). Allow that second address above the deny, and nothing else. Do not allow the whole `100.64.0.0/10` range. The desktop address stays out of this repo.
 
 TODO: write down, in a private note, which address is in the rule. If the desktop uses DHCP, give it a reservation so the rule does not go stale.
 
@@ -139,7 +139,7 @@ Do not switch the profile to deny-all. The restriction is the SSH deny rule, not
 
 Apply, and confirm the session you already have still works. From the desktop, SSH and DSM both work. From a second device, SSH is refused and DSM still answers.
 
-The desktop address is not written in this repo. If that desktop uses DHCP, reserve the address so the allow rule does not go stale. A LAN allow rule does not match a Tailscale source address. Add the desktop's Tailscale address as a second allow, above the deny, only if you SSH over the tailnet from that same machine.
+The desktop address is not written in this repo. If that desktop uses DHCP, reserve the address so the allow rule does not go stale. A LAN allow rule does not match a Tailscale source address. This NAS does not use Tailscale now. If you add it, put that desktop's Tailscale address in as a second allow, above the deny, and do not allow the whole `100.64.0.0/10` range.
 
 If you do lock yourself out: use another session that is already open, or Synology's short hardware reset (Mode 1, about four seconds, one beep), which restores network and admin access and does not delete volumes. Read [Synology's current reset article](https://kb.synology.com/en-global/DSM/tutorial/How_to_reset_my_Synology_NAS) before you hold the button. Do not use the longer reset that reinstalls DSM.
 
@@ -193,7 +193,7 @@ Key-only login as `aielwaste` from the desktop, through WSL, works.
 
 ## TODO
 
-- [ ] MagicDNS name of the NAS
+- [ ] How SSH is reached from outside the LAN
 - [ ] Desktop address used in the allow rule (keep it out of git)
 - [ ] Set `PermitRootLogin no` (or decide that `without-password` is intended) and confirm it survives the next DSM update
 - [ ] Whether a boot-time Task Scheduler job should call the re-apply script
