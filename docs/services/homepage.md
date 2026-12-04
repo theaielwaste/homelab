@@ -1,12 +1,12 @@
 # Homepage
 
-Dashboard. Image `ghcr.io/gethomepage/homepage:latest` (v2.9.1 was running on 4 December 2026). NAS port 3000.
+Dashboard. Image `ghcr.io/gethomepage/homepage:latest` (v2.9.1 was running on 4 December 2026). NAS port 3550.
 
 | | |
 | --- | --- |
 | Config | `/volume1/docker/appdata/homepage` → `/app/config` |
 | Env in this repo | `PUID` 1027, `PGID` 65536, `HOMEPAGE_ALLOWED_HOSTS` |
-| Allowed hosts (intended) | `192.168.4.4:3000` |
+| Allowed hosts (intended) | `192.168.4.4:3550` |
 | Depends on | `dockerproxy` |
 
 Homepage does not mount the Docker socket. Stats come from dockerproxy. In the config directory on the NAS, `docker.yaml` is:
