@@ -2,7 +2,7 @@
 
 Not a service in Container Manager project arr-compose. It runs as its own Compose project at `/volume1/docker/pihole` (`docker-compose.yml`). Image `pihole/pihole:latest` (2026.11.0 was running on 4 December 2026).
 
-Network-wide DNS filtering, plus an admin UI on the LAN or the tailnet.
+Network-wide DNS filtering, plus an admin UI on the LAN.
 
 ## How it runs
 
@@ -28,7 +28,7 @@ On 4 December 2026, host port 53 (tcp and udp, IPv4 and IPv6) was bound by Docke
 
 ## Clients
 
-`FTLCONF_dns_listeningMode` is `ALL`. The mausbot container uses `192.168.4.4` as one of its resolvers, alongside 1.1.1.1. Which LAN DHCP clients or Tailscale split-DNS clients point at Pi-hole is not recorded.
+`FTLCONF_dns_listeningMode` is `ALL`. The mausbot container uses `192.168.4.4` as one of its resolvers, alongside 1.1.1.1. Which LAN DHCP clients point at Pi-hole is not recorded. Tailscale split DNS was a possible client path while a tailnet was in use. It is not in use now.
 
 ## Not in this repo
 

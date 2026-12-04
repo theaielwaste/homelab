@@ -2,7 +2,7 @@
 
 **Andrew Bell** · Technical Support Engineer & Automation Specialist
 
-Shareable map of the homelab linked from [theaielwaste.io](https://theaielwaste.io). I run Docker in Synology Container Manager on a DS218+, with Tailscale for remote access and Cloudflare Tunnel for selected external HTTP. The home router does not forward ports.
+Shareable map of the homelab linked from [theaielwaste.io](https://theaielwaste.io). I run Docker in Synology Container Manager on a DS218+. Cloudflare Tunnel publishes the HTTP names I want public. The home router does not forward ports. I used Tailscale here for a while. I don't run it on this NAS now.
 
 [GitHub](https://github.com/theaielwaste) · [Hardware](docs/hardware.md) · [Networking](docs/networking.md) · [Backups](docs/backups.md) · [Deploy](docs/deploy.md) · [SSH on DSM 7](docs/ssh-hardening-dsm7.md)
 
@@ -10,40 +10,11 @@ B.S. Computer Science, University of Iowa. Open to hybrid technical support and 
 
 ## Architecture
 
-The media stack is one Container Manager project, **arr-compose**. Remote admin stays on the tailnet. Cloudflare Tunnel is how selected HTTP names are published, and the router still forwards no ports. The tunnel connector and Pi-hole are not services in arr-compose; both run as their own Compose projects. Customers From Hell clip hosting, OpenMausBot, and OpenCode are also separate Compose projects.
+The media stack is one Container Manager project, **arr-compose**. Cloudflare Tunnel publishes the HTTP names I want public. The router does not forward ports. cloudflared, Pi-hole, Customers From Hell clips, OpenMausBot, and OpenCode each run as their own Compose project. Plex is not on the tunnel. I took it off because Cloudflare's terms restrict video streaming through their proxy. TV and phone apps use Plex's own remote access. How I administer the NAS from outside the LAN is a TODO. I used Tailscale for that. I don't run it on this NAS now.
 
-```mermaid
-flowchart TB
-  internet[Internet]
-  router["Home router · no inbound port forwards"]
-  cf["Cloudflare Tunnel"]
+<img alt="Homelab architecture. Internet reaches the DS218+ through Cloudflare Tunnel. Plex apps use Plex remote access, not the tunnel. The home router forwards no ports." src="docs/diagrams/homelab.svg">
 
-  subgraph tailnet ["Tailscale · MagicDNS · device ACLs"]
-    clients["macOS, Windows, Linux, iOS"]
-  end
-
-  subgraph nas ["DS218+ · project arr-compose"]
-    dsm["DSM 7 · /volume1/data · appdata"]
-    plex["Plex · host network"]
-    arrs["Sonarr · Radarr · Bazarr · Prowlarr · Seerr"]
-    grabs["SABnzbd · qBittorrent · Unpackerr"]
-    dash["Tautulli · Homepage · dockerproxy · Dozzle"]
-    books["Audiobookshelf"]
-    updates["Watchtower · 04:00"]
-  end
-
-  internet --> cf --> dsm
-  internet --- router --- dsm
-  clients -->|"tailnet"| dsm
-  dsm --> plex
-  dsm --> arrs
-  dsm --> grabs
-  dsm --> dash
-  dsm --> books
-  dsm --> updates
-  grabs --> arrs
-  arrs --> plex
-```
+Diagram source: [docs/diagrams/homelab.d2](docs/diagrams/homelab.d2). A new service is one line in the right group.
 
 How a file moves:
 
@@ -63,7 +34,6 @@ This project does not run Huntarr, Overseerr, Readarr, or NZBGet. Indexer names 
 | NAS | Synology DS218+ |
 | Volume | 2-bay SHR, Btrfs |
 | On the box | Container Manager, SMB shares, backups, SSH |
-| Tailnet | macOS, Windows, Linux, iOS, and the NAS |
 
 Published model specs (CPU, memory slots, ports) and the TODOs for this unit's disks and DSM build are in [docs/hardware.md](docs/hardware.md).
 
@@ -99,9 +69,10 @@ Services that are not part of arr-compose:
 
 ## Networking and remote access
 
-- **Tailscale** connects the NAS and my devices (macOS, Windows, Linux, iOS). MagicDNS provides names. Device ACLs limit who can talk to whom. The ACL text is not in this repo.
-- **Cloudflare Tunnel** publishes selected HTTP names without an inbound hole. The connector is not a service in arr-compose. Hostnames stay in Cloudflare, not in this repo, except for the clip hostnames recorded in [docs/services/custfromhell-clips.md](docs/services/custfromhell-clips.md).
-- **The router forwards no ports.** SSH, DSM, and container UIs are not exposed on the public internet by the router. SSH is key-only and limited by the DSM firewall. Write-up: [docs/ssh-hardening-dsm7.md](docs/ssh-hardening-dsm7.md).
+- **Cloudflare Tunnel** publishes the HTTP names I want public. It does not need an inbound port. The connector is not a service in arr-compose. Hostnames stay in Cloudflare, not in this repo, except for the clip hostnames recorded in [docs/services/custfromhell-clips.md](docs/services/custfromhell-clips.md).
+- **Plex** is not on the tunnel. Cloudflare's terms restrict video streaming through their proxy, so I took it off. Remote viewers use Plex's apps.
+- **The router forwards no ports.** SSH, DSM, and container UIs are not on the public internet. SSH is key-only and limited by the DSM firewall. Write-up: [docs/ssh-hardening-dsm7.md](docs/ssh-hardening-dsm7.md).
+- **Tailscale** is what I used for a while for remote admin. I don't run it on this NAS now. It is still an option if you want a private path of your own. MagicDNS and device ACLs were part of that setup. The ACL text was never in this repo. How I reach DSM and SSH from outside the LAN is a TODO.
 
 Details, including what is still unknown: [docs/networking.md](docs/networking.md).
 
@@ -116,6 +87,9 @@ The volume is SHR on Btrfs. SHR tolerates a single disk failure. It is not a bac
 ├── README.md
 ├── .env.example          # arr-compose values; PLEX_CLAIM_TOKEN left blank
 ├── .gitignore            # ignores .env, keys, tokens, overrides
+├── .github/
+│   └── workflows/
+│       └── render-diagram.yml
 ├── compose/
 │   ├── docker-compose.yml
 │   └── README.md
@@ -126,6 +100,10 @@ The volume is SHR on Btrfs. SHR tolerates a single disk failure. It is not a bac
 │   ├── backups.md
 │   ├── deploy.md
 │   ├── ssh-hardening-dsm7.md
+│   ├── diagrams/
+│   │   ├── homelab.d2
+│   │   ├── homelab.svg
+│   │   └── icons/
 │   └── services/
 └── scripts/
     ├── README.md
@@ -146,8 +124,8 @@ Full steps and the rollback note: [docs/deploy.md](docs/deploy.md).
 
 ## Secrets
 
-Passwords, tunnel tokens, Tailscale auth keys, the Plex claim code, and web UI credentials do not belong in git. `.env.example` leaves `PLEX_CLAIM_TOKEN` empty. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), private keys, `authorized_keys`, and common credential filenames. The NAS LAN address used by the stack is `192.168.4.4`. The desktop address in the SSH firewall rule is not in this repo.
+Passwords, tunnel tokens, the Plex claim code, and web UI credentials do not belong in git. A Tailscale auth key does not belong here either. I don't run Tailscale on this NAS now. `.env.example` leaves `PLEX_CLAIM_TOKEN` empty. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), private keys, `authorized_keys`, and common credential filenames. The NAS LAN address used by the stack is `192.168.4.4`. The desktop address in the SSH firewall rule is not in this repo.
 
 ## Skills this repo shows
 
-Docker · Linux · macOS · Windows · Bash · Zsh · PowerShell · YAML · Networking · DNS · Tailscale · Cloudflare Tunnel · Synology DSM · File systems · Documentation · Troubleshooting · Automation
+Docker · Linux · macOS · Windows · Bash · Zsh · PowerShell · YAML · Networking · DNS · Cloudflare Tunnel · Synology DSM · File systems · Documentation · Troubleshooting · Automation

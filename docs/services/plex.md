@@ -17,6 +17,10 @@ The custom server access URL, if you set one, is in Plex under Settings → Netw
 
 The DS218+ has a hardware transcoding engine (see [../hardware.md](../hardware.md)). TODO: whether this server is set to use it.
 
+## Remote access
+
+Plex is not behind the Cloudflare Tunnel. It was removed because Cloudflare's terms restrict video streaming through their proxy. Remote viewers use Plex's apps (TV and phone). Those apps use Plex's own remote access, not the tunnel. The router forwards no ports for this.
+
 ## Not in this repo
 
 A live claim code, the Plex token, and the home-user list.
@@ -24,4 +28,3 @@ A live claim code, the Plex token, and the home-user list.
 ## TODO
 
 - [ ] Hardware transcoding on or off
-- [ ] Whether remote playback is Tailscale, a public name, Plex's relay, or a mix

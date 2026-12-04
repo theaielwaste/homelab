@@ -22,7 +22,7 @@ It is not opted in to Watchtower. [watchtower.md](watchtower.md).
 
 ## Reachability
 
-LAN and tailnet on port 4096. No Cloudflare Tunnel hostname is recorded for it. Do not put this port on a public hostname.
+On the LAN at port 4096. No Cloudflare Tunnel hostname is recorded for it. Do not put this port on a public hostname. TODO: access from outside the LAN.
 
 ## Not in this repo
 
