@@ -22,5 +22,7 @@ Notes for the Container Manager project **arr-compose**, plus services that run 
 | cloudflared | no | [cloudflared.md](cloudflared.md) |
 | Pi-hole | no | [pihole.md](pihole.md) |
 | custfromhell-clips | no | [custfromhell-clips.md](custfromhell-clips.md) |
+| OpenMausBot | no | [mausbot.md](mausbot.md) |
+| OpenCode | no | [opencode.md](opencode.md) |
 
 Imports and hardlinks: [../downloads.md](../downloads.md).

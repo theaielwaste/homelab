@@ -15,3 +15,13 @@ Every service uses the same json-file log cap (`DOCKERLOGGING_MAXFILE`, `DOCKERL
 Plex is `linuxserver/plex` on the host network, with no `ports:` list. The container receives `PLEX_CLAIM` from `PLEX_CLAIM_TOKEN` (blank after the first claim) and `VERSION` from `PLEX_VERSION` (`docker`).
 
 Dozzle listens on NAS port 8892. Auth is off, and the Docker socket is mounted read-only. [../docs/services/dozzle.md](../docs/services/dozzle.md).
+
+## Differences from the NAS file (4 December 2026)
+
+The live project is still `/volume1/docker/appdata/docker-compose.yml`. These are the differences worth fixing on the NAS, not changes to copy into this file:
+
+- The NAS file sets `network_mode: ${NETWORK_MODE}` (`bridge`) on **dockerproxy**, **Homepage**, and **Watchtower**. This repo leaves `network_mode` unset on dockerproxy and Homepage so they stay on the Compose project network and the name `dockerproxy` resolves. Homepage's `docker.yaml` still uses `host: dockerproxy` and port 2375. dockerproxy publishes no host port, so that name does not work on the default bridge.
+- The NAS Homepage service does not set `HOMEPAGE_ALLOWED_HOSTS`. This file still does, with the value from `.env` (`192.168.4.4:3000`).
+- Comment and indent noise aside, the service list and the Dozzle / Audiobookshelf blocks otherwise match.
+
+Do not "sync" those first two items from the NAS into git. Put the NAS file back in line with this one.

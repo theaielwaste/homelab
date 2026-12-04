@@ -1,33 +1,35 @@
 # Pi-hole
 
-Not a service in Container Manager project arr-compose. The original overview lists it as network-wide DNS filtering. TODO: confirm it still runs as its own container, and which clients use it.
+Not a service in Container Manager project arr-compose. It runs as its own Compose project at `/volume1/docker/pihole` (`docker-compose.yml`). Image `pihole/pihole:latest` (2026.11.0 was running on 4 December 2026).
 
-Network-wide DNS filtering, when it is running.
+Network-wide DNS filtering, plus an admin UI on the LAN or the tailnet.
 
-## Role
+## How it runs
 
-Clients that use Pi-hole as their resolver get ad and tracker blocking, plus any local DNS records configured on the NAS. Those records are not in git.
+| | |
+| --- | --- |
+| Image | `pihole/pihole:latest` |
+| Hostname | `pihole` |
+| Restart | `unless-stopped` |
+| Network | Compose project network `pi-hole_default` |
+| DNS ports | 53/tcp and 53/udp on the host |
+| Admin UI | 8053 → container 80 |
+| Config | `/volume1/docker/pihole/etc-pihole` → `/etc/pihole` |
+| Env | `TZ` America/Chicago, `FTLCONF_dns_upstreams=1.1.1.1;1.0.0.1`, `FTLCONF_dns_listeningMode=ALL` |
+| Capabilities | `SYS_NICE` |
 
-## Reachability
+The admin UI is `http://192.168.4.4:8053`. It is not published through Cloudflare Tunnel.
 
-The arr-compose `.env` has no Pi-hole ports or password. TODO: host ports, if the container still exists. The admin UI belongs on the LAN or the tailnet.
+json-file log caps are `max-file: 10`, `max-size: 200k`. Pi-hole is not opted in to Watchtower. [watchtower.md](watchtower.md).
 
-TODO: which clients actually use it (LAN DHCP DNS, Tailscale split DNS, or both), and the admin URL you use from the tailnet.
+## Port 53
 
-## Template
+On 4 December 2026, host port 53 (tcp and udp, IPv4 and IPv6) was bound by Docker to this container. DSM was not listening on 53 at that time. How DSM was kept off that port is not recorded here.
 
-Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml).
+## Clients
 
-DSM can already listen on port 53. TODO: record how this NAS avoids that clash if Pi-hole is still bound to 53.
+`FTLCONF_dns_listeningMode` is `ALL`. The mausbot container uses `192.168.4.4` as one of its resolvers, alongside 1.1.1.1. Which LAN DHCP clients or Tailscale split-DNS clients point at Pi-hole is not recorded.
 
 ## Not in this repo
 
-The web password, blocklists, upstream resolvers, and local DNS overrides.
-
-## TODO
-
-- [ ] Image tag
-- [ ] Host paths and host ports from Container Manager
-- [ ] Upstream resolvers
-- [ ] Clients that point at Pi-hole
-- [ ] Gravity update schedule, if it is not the image default
+The web password and the project's `.env` stay on the NAS. Blocklists and local DNS overrides are also out of git.

@@ -18,8 +18,14 @@ TODO:
 
 - [ ] MagicDNS name of the NAS
 - [ ] Whether the NAS is a subnet router or an exit node (not recorded; do not assume either)
-- [ ] Whether Pi-hole (not part of arr-compose) is the tailnet's split DNS resolver, the LAN resolver, or both
+- [ ] Whether Pi-hole is the tailnet's split DNS resolver, the LAN DHCP resolver, or only used by some containers
 - [ ] Tailscale package build installed on DSM
+
+## Pi-hole
+
+Pi-hole is a separate Compose project, not part of arr-compose. It binds host port **53** (tcp and udp) and serves the admin UI on **8053**. Upstream resolvers are Cloudflare DNS (`1.1.1.1` and `1.0.0.1`). Listening mode is `ALL`. On 4 December 2026, port 53 on the NAS was held by the Pi-hole container, not by DSM. Details: [services/pihole.md](services/pihole.md).
+
+Which clients actually use it is only partly known. The OpenMausBot container lists `192.168.4.4` as one of its DNS servers. LAN DHCP and Tailscale split DNS are still a TODO.
 
 ## Cloudflare Tunnel
 
