@@ -12,6 +12,7 @@ Label `com.centurylinklabs.watchtower.enable=true`:
 
 - Radarr, Sonarr, Bazarr, Prowlarr
 - Seerr, Tautulli, Unpackerr
+- Audiobookshelf, Dozzle
 - dockerproxy, Homepage
 
 ## Not opted in
@@ -24,6 +25,8 @@ These have no enable label. Watchtower leaves them alone.
 | qBittorrent | Download client, and it is seeding. Seeding limits are set to pause or stop a finished torrent so Sonarr and Radarr can import it. Removing that torrent, or restarting the client on a schedule, gets in the way of that import. |
 | Plex | Host network, and it is what is playing. `PLEX_VERSION=docker` keeps the linuxserver image from updating Plex from inside the container. Leaving the Watchtower label off keeps the 4 AM job from doing it either. |
 | Watchtower | No enable label, and label-enable is on, so it does not update itself. The schedule stays on the image you installed. |
+
+custfromhell-clips and custfromhell-upload are a separate Compose project and have no Watchtower enable label.
 
 ## Not in this repo
 

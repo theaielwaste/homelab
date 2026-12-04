@@ -1,26 +1,31 @@
 # Dozzle
 
-Not a service in Container Manager project arr-compose. The original overview lists it for live container logs. TODO: confirm it still runs outside that project. Log caps for the arr-compose services are the json-file limits in `.env` (`DOCKERLOGGING_MAXFILE`, `DOCKERLOGGING_MAXSIZE`).
+Live container logs in a browser. It is a service in arr-compose. Image `amir20/dozzle:latest` (v11.6.0 was running on 3 December 2026).
 
-Live logs for Docker containers, when Dozzle is running.
+| | |
+| --- | --- |
+| Image | `amir20/dozzle:latest` |
+| Restart | `unless-stopped` |
+| Network | `${NETWORK_MODE}` (`bridge`) |
+| NAS port | 8892 → container 8080 |
+| Data | `/volume1/docker/appdata/dozzle/data` → `/data` |
+| Socket | `/var/run/docker.sock` → `/var/run/docker.sock:ro` |
+| Env | `DOZZLE_LEVEL=info`, `DOZZLE_AUTH_PROVIDER=none`, `DOZZLE_ENABLE_ACTIONS=false` |
 
-## Role
+The UI is on the LAN or the tailnet at `http://192.168.4.4:8892`. It is not published through Cloudflare Tunnel. json-file log limits match the rest of the project. Dozzle is opted in to Watchtower. [watchtower.md](watchtower.md).
 
-Dozzle tails container logs in a browser. It is the quick check when a media app or Pi-hole misbehaves, before opening an SSH session.
+`DOZZLE_TAILSIZE` is not set. Dozzle v11 no longer uses it.
 
-## Reachability
+## Auth and actions
 
-Not defined in [`compose/docker-compose.yml`](../../compose/docker-compose.yml). Homepage reads the Docker API through [dockerproxy](dockerproxy.md). Watchtower mounts the socket read-write so it can recreate containers. See [watchtower.md](watchtower.md).
+Auth is off on purpose. The UI stays on the LAN and the tailnet, so a Dozzle login is not required. Do not put port 8892 on a public hostname while auth is none.
 
-## Template
+Forward-proxy auth was tried first and failed. Dozzle v11 then logged "Unable to find remote user" and the UI showed "unauthorized user" in the corner of a black screen, because it expected `Remote-User` / `Remote-Email` headers that nothing in front of it was sending. Setting `DOZZLE_AUTH_PROVIDER` to `none` fixed that.
 
-TODO: image tag and host port, if Dozzle is still installed.
+Actions and shell are off (`DOZZLE_ENABLE_ACTIONS=false`). The setup page should show both disabled.
+
+A leftover `dozzle.yml` in the data directory may still say `authProvider: forward-proxy`. The running container is driven by the compose environment, which is `none`.
 
 ## Not in this repo
 
-Nothing secret is required to start the template. Do not add a Dozzle user database to git if you turn authentication on later.
-
-## TODO
-
-- [ ] Image tag and host port
-- [ ] Auth on the UI, or an explicit decision that the tailnet is enough
+Nothing secret is required to start the service. The data directory on the NAS can hold `users.yml` and related files. Leave those out of git if you turn authentication on later.

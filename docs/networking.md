@@ -23,12 +23,19 @@ TODO:
 
 ## Cloudflare Tunnel
 
-`cloudflared` is not a service in the arr-compose project. The original overview still lists it as the outbound connector for Cloudflare Tunnel. Public names, if any, stay in the Cloudflare dashboard. There is no tunnel token in this project's `.env`. Homepage's allowed host is the LAN address `192.168.4.4:3000`, not a public name.
+`cloudflared` is not a service in the arr-compose project. It still runs on the NAS as an outbound connector for Cloudflare Tunnel. Public names stay in the Cloudflare dashboard. There is no tunnel token in this project's `.env`. Homepage's allowed host is the LAN address `192.168.4.4:3000`, not a public name.
+
+Recorded public hostnames:
+
+- `clips.theaielwaste.io` → custfromhell-clips on NAS port 8099
+- `clips-up.theaielwaste.io` → custfromhell-upload on NAS port 8098
+
+[services/custfromhell-clips.md](services/custfromhell-clips.md), [services/cloudflared.md](services/cloudflared.md).
 
 TODO:
 
 - [ ] Tunnel name
-- [ ] Public hostnames and which container each one targets
+- [ ] Any other public hostnames and which container each one targets
 - [ ] Whether the personal site theaielwaste.io is served by this tunnel or hosted elsewhere (the site links to this repo; that does not by itself say the NAS serves the site)
 
 ## No open ports
