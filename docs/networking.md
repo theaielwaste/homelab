@@ -4,7 +4,7 @@ Cloudflare Tunnel publishes the HTTP names that are public. The home router does
 
 ## Cloudflare Tunnel
 
-`cloudflared` is not a service in the arr-compose project. It still runs on the NAS as an outbound connector for Cloudflare Tunnel. Public names stay in the Cloudflare dashboard. There is no tunnel token in this project's `.env`. Homepage's allowed host is the LAN address `192.168.4.4:3000`, not a public name.
+`cloudflared` is not a service in the arr-compose project. It still runs on the NAS as an outbound connector for Cloudflare Tunnel. Public names stay in the Cloudflare dashboard. There is no tunnel token in this project's `.env`. Homepage's allowed host is the LAN address `192.168.4.4:3550`, not a public name.
 
 Recorded public hostnames:
 

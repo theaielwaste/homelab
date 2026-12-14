@@ -18,7 +18,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-`HOMEPAGE_ALLOWED_HOSTS` is already `192.168.4.4:3000`. Set `PLEX_CLAIM_TOKEN` only while claiming the server, then clear it. `PLEX_VERSION` stays `docker`. Leave the paths, ids, timezone, and log limits as they are.
+`HOMEPAGE_ALLOWED_HOSTS` is already `192.168.4.4:3550`. Set `PLEX_CLAIM_TOKEN` only while claiming the server, then clear it. `PLEX_VERSION` stays `docker`. Leave the paths, ids, timezone, and log limits as they are.
 
 `.env` is gitignored. Check with `git check-ignore -v .env` before any commit.
 

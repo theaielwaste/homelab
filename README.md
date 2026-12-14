@@ -6,7 +6,7 @@ Shareable map of the homelab linked from [theaielwaste.io](https://theaielwaste.
 
 [GitHub](https://github.com/theaielwaste) · [Hardware](docs/hardware.md) · [Networking](docs/networking.md) · [Backups](docs/backups.md) · [Deploy](docs/deploy.md) · [SSH on DSM 7](docs/ssh-hardening-dsm7.md)
 
-B.S. Computer Science, University of Iowa. Open to hybrid technical support and automation roles. This repo is the public view of a system I operate: the services below are real, and anything that was never written down is marked TODO instead of filled in.
+B.A. Computer Science, University of Iowa. Open to hybrid technical support and automation roles. This repo is the public view of a system I operate: the services below are real, and anything that was never written down is marked TODO instead of filled in.
 
 ## Architecture
 
@@ -55,7 +55,7 @@ Container Manager project **arr-compose**. Config root `/volume1/docker/appdata`
 | [Tautulli](docs/services/tautulli.md) | Plex statistics | 8181 |
 | [Audiobookshelf](docs/services/audiobookshelf.md) | Audiobooks and podcasts | 13378 |
 | [dockerproxy](docs/services/dockerproxy.md) | Read-only Docker API for Homepage | No host port. Homepage uses `dockerproxy:2375` |
-| [Homepage](docs/services/homepage.md) | Dashboard | 3000. Allowed host `192.168.4.4:3000` |
+| [Homepage](docs/services/homepage.md) | Dashboard | 3550. Allowed host `192.168.4.4:3550` |
 | [Dozzle](docs/services/dozzle.md) | Live container logs | 8892 → container 8080 |
 | [Watchtower](docs/services/watchtower.md) | Image updates for opted-in containers | 04:00 America/Chicago. No host port |
 
@@ -116,7 +116,7 @@ Automation in Bash, Zsh, and PowerShell is part of how I work. Those scripts are
 
 The stack runs as Container Manager project `arr-compose`. Differences between this file and the copy on the NAS are listed in [compose/README.md](compose/README.md) so they can be mirrored there.
 
-1. Copy `.env.example` to `.env` next to the compose file. `PLEX_CLAIM_TOKEN` is filled only for the first Plex claim, then left blank. `HOMEPAGE_ALLOWED_HOSTS` is `192.168.4.4:3000`.
+1. Copy `.env.example` to `.env` next to the compose file. `PLEX_CLAIM_TOKEN` is filled only for the first Plex claim, then left blank. `HOMEPAGE_ALLOWED_HOSTS` is `192.168.4.4:3550`.
 2. From `compose/`, run `docker compose --env-file ../.env config`.
 3. Update the existing `arr-compose` project. Do not start a second project with the same container names.
 
